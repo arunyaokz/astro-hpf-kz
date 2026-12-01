@@ -1,0 +1,82 @@
+---
+import { getRequestContext, type ImageValue } from "emdash";
+import { Image as EmDashImage } from "emdash/ui";
+
+interface Props {
+  image: ImageValue;
+  placement: "featured" | "card" | "article";
+  published: boolean;
+}
+
+const { image, placement, published } = Astro.props;
+const article = placement === "article";
+const imageProps = article ? { class: "cover" } : { alt: "", width: 800, height: 500 };
+const request = getRequestContext();
+const publicPage = published && !!request && !request.editMode && !request.preview && !request.dbIsIsolated && !Astro.locals.user
+  && !Astro.url.searchParams.has("preview") && !Astro.url.searchParams.has("_preview");
+const storageKey = image.meta?.storageKey;
+const src = image.src || (typeof storageKey === "string" ? Astro.locals.emdash?.getPublicMediaUrl?.(storageKey) : undefined);
+const path = src?.startsWith(Astro.url.origin + "/") ? src.slice(Astro.url.origin.length) : src;
+const isPublicRaster = /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.(?:jpe?g|png)$/i.test(path ?? "")
+  && (!image.mimeType || ["image/jpeg", "image/png"].includes(image.mimeType));
+const sourceWidth = image.width ?? 0;
+const sourceHeight = image.height ?? 0;
+const canTransform = publicPage && import.meta.env.PROD && Astro.url.origin === Astro.site?.origin
+  && (!image.provider || image.provider === "local") && !image.darkVariant && isPublicRaster
+  && sourceWidth > 0 && sourceHeight > 0;
+
+const sourceRatio = sourceWidth / sourceHeight;
+const centerCrop = (image.focalX == null && image.focalY == null) || (image.focalX === .5 && image.focalY === .5);
+const mobileWidth = "calc(100vw - 2 * clamp(1rem, 4vw, 3.5rem) - 2px)";
+
+function variant(media: string | undefined, size: (ratio: number) => string, cropRatio?: number) {
+  // Trim only the sides of centered images and leave room for the existing CSS crop.
+  const crop = centerCrop && cropRatio !== undefined && sourceRatio > cropRatio ? cropRatio : undefined;
+  const maxWidth = Math.min(sourceWidth, crop ? Math.floor(sourceHeight * crop) : sourceWidth, 2400);
+  const widths = [360, 540, 720, 960, 1280, 1600, 1920].filter((width) => width < maxWidth);
+  widths.push(maxWidth);
+  const srcset = widths.map((width) => {
+    const resize = crop ? `width=${width},height=${Math.round(width / crop)},fit=crop` : `width=${width}`;
+    return `/cdn-cgi/image/${resize},quality=88,format=webp,onerror=redirect${path} ${width}w`;
+  }).join(", ");
+  return { media, sizes: size(crop ?? sourceRatio), srcset };
+}
+
+const variants = canTransform && article ? [
+  variant(undefined, () => "calc(min(100vw, 68rem) - 2 * clamp(1rem, 4vw, 3.5rem))"),
+] : canTransform ? [
+  variant("(max-width: 480px)", (ratio) => `max(${mobileWidth}, ${14 * ratio}rem)`, 2.125),
+  variant("(max-width: 800px)", (ratio) => `max(${mobileWidth}, ${14 * ratio}rem)`),
+  placement === "featured"
+    ? variant(undefined, (ratio) => `max(min(54vw, 46.5rem), ${22 * ratio}rem)`, 2.125)
+    : variant(undefined, (ratio) => `(max-width: 1100px) max(18.5rem, ${44 * ratio}rem), max(18.5rem, ${26 * ratio}rem)`, 1.5),
+] : [];
+---
+{variants.length ? (
+  <picture data-news-cover-image>
+    {variants.map(({ media, sizes, srcset }) => <source media={media} sizes={sizes} srcset={srcset} type="image/webp" />)}
+    <EmDashImage image={image} {...imageProps} />
+  </picture>
+) : <EmDashImage image={image} {...imageProps} />}
+
+<style>
+  picture { display: block; height: 100%; }
+</style>
+
+<script>
+  function useOriginal(image: HTMLImageElement) {
+    const picture = image.closest("picture[data-news-cover-image]");
+    if (!picture) return;
+    picture.removeAttribute("data-news-cover-image");
+    picture.querySelectorAll("source").forEach((source) => source.remove());
+  }
+
+  document.addEventListener("error", (event) => {
+    if (event.target instanceof HTMLImageElement) useOriginal(event.target);
+  }, true);
+
+  // A near-viewport image can fail before this module is loaded.
+  document.querySelectorAll<HTMLImageElement>("picture[data-news-cover-image] img").forEach((image) => {
+    if (image.complete && image.naturalWidth === 0) useOriginal(image);
+  });
+</script>

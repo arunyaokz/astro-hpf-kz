@@ -1,4 +1,4 @@
-import { listNews, newsPath, NEWS_COPY, type NewsLang } from "../news";
+import { listNewsSummaries, newsPath, NEWS_COPY, type NewsLang } from "../news";
 
 const RSS_META: Record<Exclude<NewsLang, "kk">, { title: string; description: string; language: string; selfPath: string }> = {
   en: {
@@ -33,10 +33,10 @@ function escapeXml(value: string): string {
 export async function renderNewsRss(lang: Exclude<NewsLang, "kk">, site: URL | undefined): Promise<Response> {
   const origin = (site?.toString() ?? "https://hpf.kz").replace(/\/$/, "");
   const meta = RSS_META[lang];
-  const { entries } = await listNews(lang);
+  const entries = await listNewsSummaries(lang, 20);
 
   const itemsXml = entries
-    .map(({ data }) => {
+    .map((data) => {
       const link = `${origin}${newsPath(lang, data.slug)}`;
       const pubDate = data.publishedAt ? new Date(data.publishedAt).toUTCString() : new Date().toUTCString();
       return [

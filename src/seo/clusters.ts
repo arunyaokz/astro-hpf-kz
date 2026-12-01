@@ -1,4 +1,3 @@
-import type { ContentEntry } from "emdash";
 import type { NewsData } from "../news";
 
 export type SeoClusterId =
@@ -80,19 +79,21 @@ export function classifyNewsCluster(slug: string, category?: string): SeoCluster
   return bestId;
 }
 
-export function pickRelatedClusterNews(
-  current: ContentEntry<NewsData>,
-  candidates: ContentEntry<NewsData>[],
+type ClusterFields = Pick<NewsData, "slug" | "category">;
+
+export function pickRelatedClusterNews<T extends ClusterFields>(
+  current: ClusterFields,
+  candidates: T[],
   count = 3,
-): ContentEntry<NewsData>[] {
-  const currentCluster = classifyNewsCluster(current.data.slug, current.data.category);
-  const currentTokens = tokenizeSlug(current.data.slug);
+): T[] {
+  const currentCluster = classifyNewsCluster(current.slug, current.category);
+  const currentTokens = tokenizeSlug(current.slug);
 
   const scored = candidates
-    .filter((item) => item.data.slug !== current.data.slug)
+    .filter((item) => item.slug !== current.slug)
     .map((item, idx) => {
-      const itemCluster = classifyNewsCluster(item.data.slug, item.data.category);
-      const itemTokens = tokenizeSlug(item.data.slug);
+      const itemCluster = classifyNewsCluster(item.slug, item.category);
+      const itemTokens = tokenizeSlug(item.slug);
       let overlap = 0;
       for (const t of currentTokens) {
         if (itemTokens.has(t)) overlap += 1;
@@ -100,7 +101,7 @@ export function pickRelatedClusterNews(
 
       let score = 0;
       if (itemCluster === currentCluster) score += 10;
-      if (item.data.category === current.data.category) score += 2;
+      if (item.category === current.category) score += 2;
       score += overlap * 4;
       // Gentle recency bonus so equally relevant newer articles surface first.
       score += Math.max(0, 2 - idx * 0.05);

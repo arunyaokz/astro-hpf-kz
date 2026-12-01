@@ -24,13 +24,22 @@ const carouselLabels = {
   en: {label: "Refrigerated road transport scenes", slides: ["Road transport", "Border crossing by day", "Port at dusk"], pause: "Pause slideshow", play: "Play slideshow"},
   ru: {label: "Рефрижераторные автоперевозки", slides: ["Автоперевозка", "Пограничный пункт днём", "Порт в сумерках"], pause: "Приостановить слайд-шоу", play: "Включить слайд-шоу"},
 }[lang];
-const heroSlides = ["road", "border", "port"].map(kind => `/images/corporate/hero-tir-${kind}-wide-20261126-bright-svg.webp`);
+const heroSlides = ["road", "border", "port"].map(kind => {
+  const base = `/images/corporate/hero-tir-${kind}-wide-20261126-bright-svg`;
+  return { desktop: `${base}.webp`, mobile: `${base}-mobile.webp` };
+});
+const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
 ---
 
 <article class="home">
-  <section class="home-hero">
+  <section class="home-hero" data-home-hero>
     <div class="hero-visual" aria-hidden="true">
-      {cms.heroImage ? <EmDashImage image={cms.heroImage} alt="" width={1678} height={945} /> : heroSlides.map((src, index) => <img class:list={["hero-slide", {"is-active": index === 0}]} src={src} alt="" width="1664" height="936" fetchpriority={index === 0 ? "high" : "auto"} loading={index === 0 ? "eager" : "lazy"} decoding="async" />)}
+      {cms.heroImage ? <EmDashImage image={cms.heroImage} alt="" width={1678} height={945} /> : (
+        <picture class="hero-slide-frame" data-hero-current>
+          <source media={heroMobileMedia} srcset={heroSlides[0].mobile} width="832" height="936" />
+          <img class="hero-slide" src={heroSlides[0].desktop} alt="" width="1664" height="936" fetchpriority="high" decoding="async" />
+        </picture>
+      )}
       <div class="hero-wash"></div>
       <div class="hero-orbit hero-orbit--one"></div>
       <div class="hero-orbit hero-orbit--two"></div>
@@ -45,9 +54,15 @@ const heroSlides = ["road", "border", "port"].map(kind => `/images/corporate/her
       </div>
     </div>
     {!cms.heroImage && <div class="hero-carousel-controls" data-hero-controls data-pause={carouselLabels.pause} data-play={carouselLabels.play} aria-label={carouselLabels.label} hidden>
-      {carouselLabels.slides.map((label, index) => <button type="button" class:list={["hero-dot", {"is-active": index === 0}]} data-hero-dot={index} aria-label={label} aria-pressed={index === 0 ? "true" : "false"}><span></span></button>)}
+      {carouselLabels.slides.map((label, index) => <button type="button" class:list={["hero-dot", {"is-active": index === 0}]} data-hero-src={heroSlides[index].desktop} data-hero-mobile-src={heroSlides[index].mobile} aria-label={label} aria-pressed={index === 0 ? "true" : "false"}><span></span></button>)}
       <button type="button" class="hero-toggle" data-hero-toggle aria-label={carouselLabels.pause}>Ⅱ</button>
     </div>}
+    {!cms.heroImage && <template data-hero-slide>
+      <picture class="hero-slide-frame">
+        <source media={heroMobileMedia} width="832" height="936" />
+        <img class="hero-slide" alt="" width="1664" height="936" decoding="async" />
+      </picture>
+    </template>}
     <p class="visual-note">{visualNote}</p>
   </section>
 
@@ -113,7 +128,7 @@ const heroSlides = ["road", "border", "port"].map(kind => `/images/corporate/her
           </a>
         ))}
         <figure class="service-image">
-          <img src="/images/corporate/warehouse-operations.jpg" alt={page.imageNote} width="1600" height="1067" loading="lazy" decoding="async" />
+          <img src="/images/corporate/warehouse-operations.webp" srcset="/images/corporate/warehouse-operations-960.webp 960w, /images/corporate/warehouse-operations.webp 1600w" sizes="(max-width: 44rem) 92vw, (max-width: 64rem) 46vw, min(28vw, 25rem)" alt={page.imageNote} width="1600" height="1067" loading="lazy" decoding="async" />
           <figcaption>{cms.industryImage}</figcaption>
         </figure>
       </div>
@@ -164,40 +179,128 @@ const heroSlides = ["road", "border", "port"].map(kind => `/images/corporate/her
 </article>
 
 <script>
-  const controls = document.querySelector<HTMLElement>('[data-hero-controls]');
-  const slides = Array.from(document.querySelectorAll<HTMLImageElement>('.home-hero .hero-slide'));
-  if (controls && slides.length > 1) {
-    const dots = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
-    const toggle = controls.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+  const hero = document.querySelector<HTMLElement>('[data-home-hero]');
+  if (hero) {
+    const controls = hero.querySelector<HTMLElement>('[data-hero-controls]');
+    const dots = Array.from(controls?.querySelectorAll<HTMLButtonElement>('[data-hero-src]') ?? []);
+    const toggle = controls?.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+    const template = hero.querySelector<HTMLTemplateElement>('[data-hero-slide]');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+    let activePicture = hero.querySelector<HTMLPictureElement>('[data-hero-current]');
+    let outgoingPicture: HTMLPictureElement | undefined;
     let current = 0;
-    let playing = !motion.matches;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const render = () => {
-      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
-      dots.forEach((dot, i) => { dot.classList.toggle('is-active', i === current); dot.setAttribute('aria-pressed', String(i === current)); });
-      if (toggle) { toggle.textContent = playing ? 'Ⅱ' : '▶'; toggle.setAttribute('aria-label', playing ? controls.dataset.pause ?? '' : controls.dataset.play ?? ''); }
+    let next = 1;
+    let selection = 0;
+    let inView = !('IntersectionObserver' in window);
+    let playing = !motion.matches && !connection?.saveData;
+    let timer: number | undefined;
+
+    const canPlay = () => playing && inView && !document.hidden;
+    const renderControls = () => {
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('is-active', index === current);
+        dot.setAttribute('aria-pressed', String(index === current));
+      });
+      if (toggle && controls) {
+        toggle.textContent = playing ? 'Ⅱ' : '▶';
+        toggle.setAttribute('aria-label', (playing ? controls.dataset.pause : controls.dataset.play) ?? '');
+      }
     };
+
+    const showSlide = async (index: number, automatic = false) => {
+      const request = ++selection;
+      next = (index + 1) % dots.length;
+      if (index === current || !template || !activePicture) return;
+
+      const picture = document.importNode(template.content.firstElementChild!, true) as HTMLPictureElement;
+      const source = picture.querySelector('source')!;
+      const image = picture.querySelector('img')!;
+      source.srcset = dots[index].dataset.heroMobileSrc!;
+      image.fetchPriority = automatic ? 'low' : 'auto';
+      image.src = dots[index].dataset.heroSrc!;
+      try {
+        await image.decode();
+      } catch {
+        return;
+      }
+      if (request !== selection || (automatic && !canPlay())) return;
+
+      outgoingPicture?.remove();
+      const previous = activePicture;
+      previous.removeAttribute('data-hero-current');
+      picture.setAttribute('data-hero-current', '');
+      previous.after(picture);
+      activePicture = picture;
+      current = index;
+      renderControls();
+
+      if (motion.matches || connection?.saveData || !inView || document.hidden) {
+        previous.remove();
+        return;
+      }
+      outgoingPicture = previous;
+      const transition = picture.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1000, easing: 'ease' });
+      const removePrevious = () => {
+        previous.remove();
+        if (outgoingPicture === previous) outgoingPicture = undefined;
+      };
+      void transition.finished.then(removePrevious, removePrevious);
+    };
+
     const schedule = () => {
-      if (timer) clearInterval(timer);
-      if (playing && !document.hidden) timer = setInterval(() => { current = (current + 1) % slides.length; render(); }, 7000);
+      window.clearTimeout(timer);
+      hero.toggleAttribute('data-hero-visible', inView && !document.hidden && !motion.matches && !connection?.saveData);
+      if (canPlay() && dots.length > 1 && activePicture?.querySelector('img')?.complete) {
+        timer = window.setTimeout(async () => {
+          if (canPlay()) await showSlide(next, true);
+          schedule();
+        }, 7000);
+      }
     };
-    dots.forEach((dot, i) => dot.addEventListener('click', () => { current = i; playing = false; render(); schedule(); }));
-    toggle?.addEventListener('click', () => { playing = !playing; render(); schedule(); });
+    const syncPreferences = () => {
+      if (motion.matches || connection?.saveData) playing = false;
+      renderControls();
+      schedule();
+    };
+
+    dots.forEach((dot, index) => dot.addEventListener('click', () => {
+      playing = false;
+      renderControls();
+      schedule();
+      void showSlide(index);
+    }));
+    toggle?.addEventListener('click', () => {
+      playing = !playing;
+      renderControls();
+      schedule();
+    });
+    const firstImage = activePicture?.querySelector('img');
+    firstImage?.addEventListener('load', schedule, { once: true });
+    firstImage?.addEventListener('error', schedule, { once: true });
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting && entry.intersectionRatio >= 0.1;
+        schedule();
+      }, { threshold: 0.1 });
+      observer.observe(hero);
+    }
     document.addEventListener('visibilitychange', schedule);
-    motion.addEventListener('change', () => { if (motion.matches) { playing = false; render(); schedule(); } });
-    controls.hidden = false; render(); schedule();
+    motion.addEventListener('change', syncPreferences);
+    connection?.addEventListener('change', syncPreferences);
+    if (controls) controls.hidden = false;
+    renderControls();
+    schedule();
   }
 </script>
 
 <style>
   .home { background: var(--ink); color: var(--text-on-dark); }
   .home-hero { position: relative; display: grid; min-height: 100dvh; overflow: hidden; place-items: center; isolation: isolate; }
-  .hero-visual, .hero-visual :global(img), .hero-wash { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-visual, .hero-visual :global(.hero-slide-frame), .hero-visual :global(img), .hero-wash { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-visual { z-index: -2; overflow: hidden; background: #08051d; }
-  .hero-visual :global(img) { object-fit: cover; object-position: center 60%; transform: scale(1.035); animation: hero-breathe 18s ease-in-out infinite alternate; }
-  .hero-visual :global(.hero-slide) { opacity: 0; transition: opacity 1s ease; }
-  .hero-visual :global(.hero-slide.is-active) { opacity: 1; }
+  .hero-visual :global(img) { object-fit: cover; object-position: center 60%; transform: scale(1.035); animation: hero-breathe 18s ease-in-out infinite alternate paused; }
+  .home-hero[data-hero-visible] .hero-visual :global(:is([data-hero-current] img, img:not(.hero-slide))) { animation-play-state: running; }
   @media (max-width: 700px) {
     .hero-visual :global(.hero-slide) { object-position: 62% 60%; }
   }
@@ -207,7 +310,6 @@ const heroSlides = ["road", "border", "port"].map(kind => `/images/corporate/her
   .hero-dot.is-active span { background:white; }
   .hero-toggle { font-size:.8rem; }
   .hero-dot:focus-visible, .hero-toggle:focus-visible { outline:2px solid white; outline-offset:-3px; }
-  @media (prefers-reduced-motion: reduce) { .hero-visual :global(.hero-slide) { transition:none; } }
   .hero-wash { background: radial-gradient(circle at 50% 38%, rgba(72,36,190,.12), transparent 32%), linear-gradient(180deg, rgba(7,4,26,.28), rgba(7,4,26,.1) 48%, rgba(7,4,26,.82)); }
   .hero-visual:has(.hero-slide) .hero-wash { background: linear-gradient(180deg, rgba(5,18,48,.24), rgba(5,18,48,.49) 46%, rgba(5,18,48,.38) 67%, rgba(5,18,48,.15) 81%, rgba(5,18,48,.58)); }
   .hero-visual::after { position: absolute; inset: 0; opacity: .18; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); content: ""; mix-blend-mode: soft-light; pointer-events: none; }

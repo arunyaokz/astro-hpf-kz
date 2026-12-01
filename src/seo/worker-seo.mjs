@@ -236,10 +236,11 @@ export async function transformSeoResponse(request, response) {
 
   if (/^\/sitemap-[^/]+\.xml$/.test(pathname) && pathname !== "/sitemap-pages.xml") {
     const xml = await response.text();
-    const normalized = xml
-      .replace(/<loc>([^<]+)<\/loc>/g, (_, loc) => `<loc>${escapeXml(ensureTrailingSlashOnSiteUrl(loc, origin))}</loc>`)
-      .replace(/href="([^"]+)"/g, (_, href) => `href="${escapeXml(ensureTrailingSlashOnSiteUrl(href, origin))}"`)
-      .replaceAll('hreflang="zh"', 'hreflang="zh-CN"');
+    const normalized = xml.replace(/<loc>([^<]+)<\/loc>|href="([^"]+)"|hreflang="zh"/g, (_, loc, href) => {
+      if (loc) return `<loc>${escapeXml(ensureTrailingSlashOnSiteUrl(loc, origin))}</loc>`;
+      if (href) return `href="${escapeXml(ensureTrailingSlashOnSiteUrl(href, origin))}"`;
+      return 'hreflang="zh-CN"';
+    });
     const headers = new Headers(response.headers);
     headers.set("Content-Type", "application/xml; charset=utf-8");
     headers.set("Cache-Control", "public, max-age=3600, s-maxage=3600");

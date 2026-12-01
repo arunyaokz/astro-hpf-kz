@@ -1,4 +1,5 @@
-import { getEmDashCollection, getEmDashEntry, type ImageValue, type PortableTextBlock } from "emdash";
+import { getEmDashCollection, getEmDashEntry, getRequestContext, type ImageValue, type PortableTextBlock } from "emdash";
+import { getDb } from "emdash/runtime";
 import { env } from "cloudflare:workers";
 import type { Lang } from "./site-v2";
 
@@ -27,6 +28,23 @@ export interface NewsSeoOverride {
   noIndex?: boolean;
 }
 
+interface NewsSummaryFields {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+}
+
+interface NewsSummaryRow extends NewsSummaryFields {
+  id: string;
+  locale: string;
+  status: string;
+  deleted_at: string | null;
+  published_at: string | null;
+}
+
+type NewsSummary = NewsSummaryFields & { publishedAt: string | null };
+
 export const newsPath = (lang: NewsLang, slug?: string) =>
   `${lang === "en" ? "" : `/${lang}`}/news/${slug ? `${encodeURIComponent(slug)}/` : ""}`;
 
@@ -37,6 +55,33 @@ export async function listNews(lang: NewsLang, cursor?: string, limit = 20) {
   });
   if (result.error) throw result.error;
   return result;
+}
+
+// Match the published collection's ordering without loading Portable Text, bylines or media.
+export async function listNewsSummaries(lang: NewsLang, limit: number): Promise<NewsSummary[]> {
+  const db = (await getDb()).withTables<{ ec_news: NewsSummaryRow }>();
+  return db.selectFrom("ec_news")
+    .select(["slug", "title", "description", "category", "published_at as publishedAt"])
+    .where("locale", "=", lang)
+    .where("status", "=", "published")
+    .where("deleted_at", "is", null)
+    .orderBy("published_at", "desc")
+    .orderBy("id", "desc")
+    .limit(limit)
+    .execute()
+    .catch((error: unknown) => {
+      if (error instanceof Error && /no such table: (?:main\.)?ec_news\b/.test(error.message)) return [];
+      throw error;
+    });
+}
+
+export async function listRelatedNewsCandidates(lang: NewsLang): Promise<NewsSummaryFields[]> {
+  const context = getRequestContext();
+  if (context?.editMode || context?.preview) {
+    const { entries } = await listNews(lang, undefined, 60);
+    return entries.map(({ data }) => data);
+  }
+  return listNewsSummaries(lang, 60);
 }
 
 export async function loadNewsEntry(lang: NewsLang, slug: string) {

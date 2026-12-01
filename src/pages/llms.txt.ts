@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { listNews, newsPath } from "../news";
+import { listNewsSummaries, newsPath } from "../news";
 import { listProducts, productPath } from "../products";
 
 export const prerender = false;
@@ -8,9 +8,9 @@ export const GET: APIRoute = async ({ site }) => {
   const origin = (site ?? new URL("https://hpf.kz")).toString().replace(/\/$/, "");
 
   const [enNews, zhNews, ruNews, enProducts, zhProducts, ruProducts] = await Promise.all([
-    listNews("en", undefined, 12).catch(() => ({ entries: [] })),
-    listNews("zh", undefined, 12).catch(() => ({ entries: [] })),
-    listNews("ru", undefined, 12).catch(() => ({ entries: [] })),
+    listNewsSummaries("en", 10).catch(() => []),
+    listNewsSummaries("zh", 10).catch(() => []),
+    listNewsSummaries("ru", 10).catch(() => []),
     listProducts("en").catch(() => ({ entries: [] })),
     listProducts("zh").catch(() => ({ entries: [] })),
     listProducts("ru").catch(() => ({ entries: [] })),
@@ -63,16 +63,16 @@ export const GET: APIRoute = async ({ site }) => {
   }
 
   const newsGroups = [
-    { label: "Latest Corridor Guides & Analysis (EN)", lang: "en" as const, items: enNews.entries },
-    { label: "最新实务指南与行业分析 (中文)", lang: "zh" as const, items: zhNews.entries },
-    { label: "Последние обзоры и руководства (RU)", lang: "ru" as const, items: ruNews.entries },
+    { label: "Latest Corridor Guides & Analysis (EN)", lang: "en" as const, items: enNews },
+    { label: "最新实务指南与行业分析 (中文)", lang: "zh" as const, items: zhNews },
+    { label: "Последние обзоры и руководства (RU)", lang: "ru" as const, items: ruNews },
   ];
 
   lines.push("", "## Latest Corridor Insights");
   for (const group of newsGroups) {
     if (group.items.length === 0) continue;
     lines.push(`### ${group.label}`);
-    for (const { data } of group.items.slice(0, 10)) {
+    for (const data of group.items) {
       const desc = data.description ? `: ${data.description.replace(/\s+/g, " ").trim()}` : "";
       lines.push(`- [${data.title}](${origin}${newsPath(group.lang, data.slug)})${desc}`);
     }
