@@ -1,4 +1,5 @@
 ---
+import { interiorImages } from "../interior-images";
 import {loadSiteSettings} from "../cms/pages";
 import { CONTACT_COPY, pagePath, type Lang } from "../site-v2";
 
@@ -16,7 +17,7 @@ const {contacts}=await loadSiteSettings(lang);
       <p class="lead">{page.lead}</p>
     </div>
     <aside class="contact-hero__visual">
-      <img src="/images/corporate/hero-contact-20261030.webp" alt={lang === "zh" ? "货运方案桌面概念图" : lang === "ru" ? "Иллюстрация подготовки плана перевозки" : "Concept image of freight planning"} width="1024" height="1536" fetchpriority="high" />
+      <img {...interiorImages.contact} alt={lang === "zh" ? "货运方案桌面概念图" : lang === "ru" ? "Иллюстрация подготовки плана перевозки" : "Concept image of freight planning"} fetchpriority="high" />
       <div class="contact-hero__details">
         <p class="eyebrow">Data boundary</p>
         <h2>{({zh:'在线提交货运需求', en:'Submit a freight enquiry online', ru:'Отправьте запрос на перевозку онлайн'}[lang])}</h2>
