@@ -1,0 +1,55 @@
+---
+import { pagePath, type Lang } from "../site-v2";
+import { holidayGreeting } from "../holiday";
+interface Props { lang: Lang; primary: string; secondary: string; visualNote: string }
+const {lang,primary,secondary,visualNote} = Astro.props;
+const lines = {
+  zh: ["山海之间，","一路平安。"],
+  en: ["Across land and sea.","Safe journeys."],
+  ru: ["По суше и морю.","Счастливого пути!"],
+}[lang];
+---
+<section class="winter">
+  <div class="inner">
+    <div class="message">
+      <p class="occasion"><span>2027</span>{holidayGreeting[lang]}</p>
+      <h1>{lines.map(line => <span>{line}</span>)}</h1>
+    </div>
+    <div class="choices">
+      {[{kind:"road",label:primary,href:pagePath(lang,"contact")},{kind:"port",label:secondary,href:pagePath(lang,"routes")}].map(item =>
+        <a class:list={["choice",item.kind]} href={item.href}><strong>{item.label}</strong><span aria-hidden="true">↗</span></a>
+      )}
+    </div>
+  </div>
+  <small>{visualNote}</small>
+</section>
+<style>
+.winter { position:relative; isolation:isolate; display:grid; align-items:center; min-height:100svh; color:white; background:#060b10; }
+.winter::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(115deg,rgba(3,10,18,.3),rgba(2,5,10,.78)),linear-gradient(0deg,#05080c,transparent 92%),url('/images/corporate/holiday-sky-27.webp') center top / cover; }
+.inner { width:min(100%,112rem); margin:auto; padding:calc(var(--header-height) + 2.75rem) clamp(1.5rem,5vw,6rem) 3rem; display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); gap:5vw; align-items:center; }
+.occasion { display:flex; align-items:center; gap:.8rem; color:#e7ebef; font-size:clamp(.75rem,1.1vw,.95rem); }
+.occasion span { font:500 .85rem/1.2 'IBM Plex Mono',monospace; border-right:1px solid #87919b; padding-right:.8rem; letter-spacing:.08em; }
+h1 { color:#fff; margin:1.25rem 0 0; font-size:clamp(3.25rem,5.2vw,6rem); letter-spacing:-.055em; line-height:1.06; font-weight:720; }
+h1 span { display:block; text-wrap:balance; }
+.choices {display:grid;gap:12px;}
+.choice { position:relative; isolation:isolate; overflow:hidden; display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; min-height:clamp(12rem,32vh,24rem); padding:clamp(1.25rem,2vw,2.25rem); color:white; border-radius:4px; border:1px solid #ffffff24; background:#193042; }
+.choice::before { content:"";position:absolute; inset:0; z-index:-1; background:linear-gradient(115deg,#030b15bb,transparent 65%),var(--photo) center / cover; transition:transform .4s ease; }
+.road { --photo:url('/images/corporate/holiday-road-27.webp'); }
+.port { --photo:url('/images/corporate/holiday-port-27.webp'); }
+.choice strong {font-size:clamp(1.4rem,2vw,2.25rem);line-height:1.16;letter-spacing:-.035em;}
+.choice > span { display:grid;place-items:center;width:2.4rem;height:2rem;border-radius:3px;background:#fff;color:#101820;font-size:1.15rem;flex:none; }
+.choice:focus-visible {outline:3px solid white;outline-offset:3px;}
+small {position:absolute;right:1.2rem;bottom:.6rem;font-size:.61rem;color:#aeb8c1;}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) { .choice:hover::before { transform:scale(1.025); } }
+@media (max-width:760px) {
+  .winter::before {background:linear-gradient(180deg,#030b1670,rgba(4,15,26,.25) 31%,transparent 52%,#020811e0 100%),url('/images/corporate/holiday-road-27-mobile.webp') right center / cover;}
+  .inner { align-self:stretch; margin:0 auto; display:flex; flex-direction:column; justify-content:space-between; gap:3rem; align-items:stretch; padding:calc(var(--header-height) + clamp(2rem,6svh,4rem)) 1.5rem max(3.6rem,8svh); }
+  h1 {font-size:clamp(2.8rem,11vw,4.3rem);margin-top:.8rem;}
+  .choices {grid-template-columns:1fr 1fr;gap:.55rem;}
+  .choice {min-height:3.2rem;align-items:center;justify-content:center;gap:.35rem;padding:.65rem .45rem;border:1px solid #ffffff73;background:#0c1826d9;}
+  .choice.road {background:#fff;color:#111b23;}
+  .choice::before {display:none;}
+  .choice strong {font-size:.9rem;text-align:center;}
+  .choice > span {width:auto;height:auto;background:none;color:inherit;font-size:.95rem;}
+}
+</style>

@@ -3,6 +3,8 @@ import { Image as EmDashImage } from "emdash/ui";
 import { loadCorporatePage, loadSiteSettings } from "../cms/pages";
 import { UI, pagePath, type Lang } from "../site-v2";
 import CardVisual from "./CardVisual.astro";
+import WinterHero from "./WinterHero.astro";
+import { isHolidaySeason } from "../holiday";
 import RouteMap from "./RouteMap.astro";
 
 interface Props { lang: Lang; }
@@ -32,7 +34,7 @@ const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
 ---
 
 <article class="home">
-  <section class="home-hero" data-home-hero>
+  {isHolidaySeason() && !cms.heroImage ? <WinterHero lang={lang} primary={page.primary} secondary={page.secondary} visualNote={visualNote} /> : <section class="home-hero" data-home-hero>
     <div class="hero-visual" aria-hidden="true">
       {cms.heroImage ? <EmDashImage image={cms.heroImage} alt="" width={1678} height={945} /> : (
         <picture class="hero-slide-frame" data-hero-current>
@@ -64,7 +66,7 @@ const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
       </picture>
     </template>}
     <p class="visual-note">{visualNote}</p>
-  </section>
+  </section>}
 
   <section class="signal-strip" aria-label="Operating signals">
     <div class="shell signal-grid">
