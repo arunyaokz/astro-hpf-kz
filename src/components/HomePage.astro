@@ -20,12 +20,12 @@ const {heroLead,methodLabel,servicesLabel,routeLabel,visualNote}=cms;
 const signalLabels=cms.signals.map(x=>x.label);
 const {localized}=await loadSiteSettings(lang);
 const carouselLabels = {
-  zh: {label: "公路冷藏运输场景", slides: ["公路运输", "白天的口岸", "暮色中的港口"], pause: "暂停轮播", play: "播放轮播"},
-  en: {label: "Refrigerated road transport scenes", slides: ["Road transport", "Border crossing by day", "Port at dusk"], pause: "Pause slideshow", play: "Play slideshow"},
-  ru: {label: "Рефрижераторные автоперевозки", slides: ["Автоперевозка", "Пограничный пункт днём", "Порт в сумерках"], pause: "Приостановить слайд-шоу", play: "Включить слайд-шоу"},
+  zh: {label: "冬季冷藏运输场景", slides: ["雪地公路与圣诞树", "装饰花环的冬日口岸", "跨年烟花下的港口"], pause: "暂停轮播", play: "播放轮播"},
+  en: {label: "Winter refrigerated transport scenes", slides: ["Snowy road with a Christmas tree", "Winter border crossing with a garland", "Port with New Year fireworks"], pause: "Pause slideshow", play: "Play slideshow"},
+  ru: {label: "Зимние рефрижераторные перевозки", slides: ["Заснеженная дорога с новогодней ёлкой", "Зимний погранпереход с гирляндой", "Порт с новогодним фейерверком"], pause: "Приостановить слайд-шоу", play: "Включить слайд-шоу"},
 }[lang];
 const heroSlides = ["road", "border", "port"].map(kind => {
-  const base = `/images/corporate/hero-tir-${kind}-wide-20261126-bright-svg`;
+  const base = `/images/corporate/hero-holiday-${kind}-20261204`;
   return { desktop: `${base}.webp`, mobile: `${base}-mobile.webp` };
 });
 const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
@@ -442,7 +442,7 @@ const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
   @media (max-width: 44rem) {
     .home-hero { min-height: 100dvh; }
     .hero-content { padding-block: calc(var(--header-height) + 2.75rem) 4.5rem; }
-    .home-hero:has(.hero-slide) .hero-content { padding-block-end: calc(4.5rem + clamp(7rem, 22svh, 12rem)); }
+    .home-hero:has(.hero-slide) .hero-content { padding-block-end: calc(4.5rem + clamp(7rem, 22svh, 12rem)); translate: 0 calc(-1 * clamp(2rem, 5.7svh, 3rem)); }
     .home-hero h1 { width: 100%; margin-block-start: 2rem; font-size: clamp(2.5rem,10.8vw,3.5rem); line-height: 1.04; }
     .home-hero h1 span { white-space: nowrap; }
     .hero-lead { max-width: 28rem; margin-block-start: 1.75rem; font-size: .98rem; line-height: 1.65; }
