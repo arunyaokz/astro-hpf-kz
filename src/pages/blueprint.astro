@@ -1,0 +1,27 @@
+---
+export const prerender = false;
+import BlueprintPage from "../components/BlueprintPage.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const alternates = [
+  { lang: "en" as const, path: "/blueprint/" },
+  { lang: "zh" as const, path: "/zh/blueprint/" },
+  { lang: "ru" as const, path: "/ru/blueprint/" },
+];
+const crumbs = [
+  { name: "Home", path: "/" },
+  { name: "1000x Blueprint & Corridor OS", path: "/blueprint/" },
+];
+---
+
+<SiteLayout
+  title="HPF 1000x Strategic Blueprint & Live Corridor OS | HPF.kz"
+  description="First-principles competitive deconstruction, 5-layer Middle Corridor Ontology architecture, and live Phase 1+2 SNT/ESF compliance & Amoeba edge engines."
+  lang="en"
+  active="platform"
+  canonicalPath="/blueprint/"
+  alternates={alternates}
+  breadcrumbs={crumbs}
+>
+  <BlueprintPage lang="en" />
+</SiteLayout>

@@ -1,0 +1,13 @@
+---
+import { CorridorOsApp } from "./corridor-os/CorridorOsApp";
+import type { SupportedLang } from "../lib/corridor-os/types";
+import "../styles/corridor-os.css";
+
+interface Props {
+  lang: SupportedLang;
+}
+
+const { lang } = Astro.props;
+---
+
+<CorridorOsApp lang={lang} client:load />

@@ -1,4 +1,5 @@
 import { handleInquiry } from "./farsail-inquiry.mjs";
+import { handleCorridorOsApi } from "./lib/corridor-os/worker-api";
 import { handleSeoPre, transformSeoResponse } from "./seo/worker-seo.mjs";
 import { runIndexNowSweep } from "./seo/indexnow.mjs";
 import handler, { createScheduledHandler } from "@emdash-cms/cloudflare/worker";
@@ -69,6 +70,9 @@ export default {
       })());
       return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
     }
+
+    const corridorOs = await handleCorridorOsApi(request);
+    if (corridorOs) return corridorOs;
 
     const seoPre = handleSeoPre(request);
     if (seoPre) return seoPre;
