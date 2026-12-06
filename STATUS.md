@@ -1,12 +1,6 @@
 # HPF.kz 官网状态
 
-更新：2026-12-07（Asia/Almaty）
-
-## 1000x 战略蓝图与 Phase 1+2 Corridor OS 实战工作台上线（2026-12-07）
-
-- 基于真实生产基线 `9fe8a34` 在隔离分支 `feat/corridor-os-1000x`（已合入推送 `origin/codex/website-astro-update`）新增三语交互蓝图与实战工作台：`/blueprint/`（EN）、`/zh/blueprint/`（ZH）、`/ru/blueprint/`（RU），采用官网明亮浅色视觉体系（`tokens.css` + `corridor-os.css`），未改动 `wrangler.json`、首页/新闻/产品及 EmDash D1 表结构。
-- 上线无状态确定性边缘接口（零 D1 写入）：`GET /_hpf/corridor-os/snapshot`、`POST /_hpf/corridor-os/snt-audit`（SNT/IS ESF/Astana-1 预审、2026 KZ 16% VAT、物理守恒及 Gemma 4 哈语错译陷阱拦截）与 `POST /_hpf/corridor-os/amoeba-sim`（`BigInt` 阿米巴单元毛利核算、异常损耗测算与三语一线调度草稿，强制剥离个人薪资字段）。
-- 验证：`node scripts/verify-corridor-os.mjs` 全过；`npm run check`（后台中文 3874 条校验、facts 检查、Astro 构建、TypeScript 严格校验、`wrangler deploy --dry-run` 3082.99 KiB gzip）通过；提交 `72b1d56` 部署生产 Worker 版本 `3567a008-ccc5-407c-9a78-293dba874edd`（回滚版本 `8022a312-34b7-41ad-b531-d159cd279ff0`）；线上实测 `/`、`/zh/`、`/zh/news/`、`/about/`、三语 `/blueprint/`、`/_hpf/corridor-os/{snapshot,snt-audit,amoeba-sim}` 全部 200 且返回与预期一致。
+更新：2026-12-04（Asia/Almaty）
 
 ## 首页圣诞新年轮播（已上线，2026-12-04）
 

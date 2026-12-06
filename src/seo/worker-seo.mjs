@@ -54,11 +54,6 @@ function buildStaticPagesSitemap(origin) {
       { hreflang: "zh-CN", path: "/zh/privacy/" },
       { hreflang: "ru", path: "/ru/privacy/" },
     ],
-    [
-      { hreflang: "en", path: "/blueprint/" },
-      { hreflang: "zh-CN", path: "/zh/blueprint/" },
-      { hreflang: "ru", path: "/ru/blueprint/" },
-    ],
   ];
 
   const lines = [
