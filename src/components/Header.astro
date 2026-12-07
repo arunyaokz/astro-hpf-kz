@@ -1,4 +1,5 @@
 ---
+import { getRequestContext } from "emdash";
 import {loadCorporatePage} from "../cms/pages";
 import { LANGS, pagePath, type CorePage, type Lang } from "../site-v2";
 
@@ -11,6 +12,17 @@ const isActive=(url:string)=>{
  const target=new URL(url,Astro.site ?? Astro.url);
  return target.origin===(Astro.site ?? Astro.url).origin&&target.pathname.replace(/\/$/,'')===pagePath(lang,active).replace(/\/$/,'');
 };
+const request = getRequestContext();
+const canWarmNavigation = request && !request.editMode && !request.preview && !request.dbIsIsolated
+  && !Astro.locals.user && !Astro.request.headers.has("authorization")
+  && !Astro.url.searchParams.has("preview") && !Astro.url.searchParams.has("_preview");
+const publicNavigation = new Set((["home", "services", "routes", "about", "news"] as const)
+  .map(page => pagePath(lang, page)));
+const isWarmable = (url: string) => {
+  const target = new URL(url, Astro.url);
+  return canWarmNavigation && target.origin === Astro.url.origin && !target.search && !target.hash
+    && target.pathname !== Astro.url.pathname && publicNavigation.has(target.pathname);
+};
 ---
 
 <header class="site-header">
@@ -21,7 +33,7 @@ const isActive=(url:string)=>{
 
     <div class="desktop-links">
       {header.navigation.map((item) => (
-        <a href={item.url} aria-current={isActive(item.url) ? "page" : undefined}>{item.label}</a>
+        <a href={item.url} data-warm-navigation={isWarmable(item.url) ? "" : undefined} aria-current={isActive(item.url) ? "page" : undefined}>{item.label}</a>
       ))}
     </div>
 
@@ -45,7 +57,7 @@ const isActive=(url:string)=>{
   </div>
   <nav aria-label={header.mobileLabel}>
     {header.navigation.map((item, index) => (
-      <a href={item.url} data-menu-link aria-current={isActive(item.url) ? "page" : undefined}>
+      <a href={item.url} data-menu-link data-warm-navigation={isWarmable(item.url) ? "" : undefined} aria-current={isActive(item.url) ? "page" : undefined}>
         <span>{String(index + 1).padStart(2, "0")}</span>
         <strong>{item.label}</strong>
       </a>
@@ -82,6 +94,48 @@ const isActive=(url:string)=>{
     if (event.target === menu) closeMenu();
   });
   menu?.querySelectorAll("[data-menu-link]").forEach((link) => link.addEventListener("click", closeMenu));
+
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  const warmed = new Map<string, number>();
+  let warmTimer: ReturnType<typeof setTimeout> | undefined;
+  const cancelWarm = () => clearTimeout(warmTimer);
+  const warmNavigation = (link: HTMLAnchorElement) => {
+    cancelWarm();
+    warmTimer = setTimeout(async () => {
+      if (document.hidden || !navigator.onLine || connection?.saveData
+        || connection?.effectiveType?.endsWith("2g")) return;
+      const url = link.href;
+      if ((warmed.get(url) ?? 0) > Date.now()) return;
+      warmed.set(url, Infinity);
+      try {
+        // A normal GET primes the HTTP cache. Cloudflare refuses Worker requests
+        // sent with the browser's native Sec-Purpose: prefetch header.
+        const response = await fetch(url, { priority: "low", redirect: "error" });
+        if (!response.ok) {
+          warmed.delete(url);
+          return;
+        }
+        await response.arrayBuffer();
+        warmed.set(url, Date.now() + 8_000);
+      } catch {
+        warmed.delete(url);
+      }
+    }, 100);
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>("[data-warm-navigation]").forEach((link) => {
+    link.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") warmNavigation(link);
+    }, { passive: true });
+    link.addEventListener("pointerleave", cancelWarm);
+    link.addEventListener("focus", () => {
+      if (link.matches(":focus-visible")) warmNavigation(link);
+    });
+    link.addEventListener("blur", cancelWarm);
+    link.addEventListener("click", cancelWarm);
+  });
 </script>
 
 <style>
