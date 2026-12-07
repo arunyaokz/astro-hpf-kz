@@ -1,0 +1,600 @@
+{
+  "before": [
+    {
+      "path": "services",
+      "homeTtfb": 286,
+      "homeLcp": 0,
+      "homeCls": 0,
+      "navTTFB": 252.90000009536743,
+      "clickFcp": 1500.5,
+      "activation": 0,
+      "transfer": 11961
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 265.2999999523163,
+      "homeLcp": 452,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 247.40000009536743,
+      "clickFcp": 640.2001953125,
+      "activation": 0,
+      "transfer": 10536
+    },
+    {
+      "path": "about",
+      "homeTtfb": 286.2000000476837,
+      "homeLcp": 412,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 242.79999995231628,
+      "clickFcp": 372.39990234375,
+      "activation": 0,
+      "transfer": 13420
+    },
+    {
+      "path": "news",
+      "homeTtfb": 321.2999999523163,
+      "homeLcp": 504,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 341.59999990463257,
+      "clickFcp": 740.400146484375,
+      "activation": 0,
+      "transfer": 15327
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 282.2000000476837,
+      "homeLcp": 444,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 242.30000019073486,
+      "clickFcp": 376.5,
+      "activation": 0,
+      "transfer": 10588
+    },
+    {
+      "path": "about",
+      "homeTtfb": 266,
+      "homeLcp": 384,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 216.20000004768372,
+      "clickFcp": 320.39990234375,
+      "activation": 0,
+      "transfer": 13358
+    },
+    {
+      "path": "news",
+      "homeTtfb": 261.7000000476837,
+      "homeLcp": 404,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 327.10000014305115,
+      "clickFcp": 440.39990234375,
+      "activation": 0,
+      "transfer": 15335
+    },
+    {
+      "path": "services",
+      "homeTtfb": 282.39999985694885,
+      "homeLcp": 440,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 220.80000019073486,
+      "clickFcp": 336.400146484375,
+      "activation": 0,
+      "transfer": 11991
+    },
+    {
+      "path": "about",
+      "homeTtfb": 273.7999999523163,
+      "homeLcp": 448,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 217.10000014305115,
+      "clickFcp": 340.699951171875,
+      "activation": 0,
+      "transfer": 13420
+    },
+    {
+      "path": "news",
+      "homeTtfb": 269.5,
+      "homeLcp": 552,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 281.89999985694885,
+      "clickFcp": 412.2998046875,
+      "activation": 0,
+      "transfer": 15327
+    },
+    {
+      "path": "services",
+      "homeTtfb": 266.89999985694885,
+      "homeLcp": 392,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 243.80000019073486,
+      "clickFcp": 352.500244140625,
+      "activation": 0,
+      "transfer": 11961
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 273.59999990463257,
+      "homeLcp": 388,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 231.90000009536743,
+      "clickFcp": 360.2998046875,
+      "activation": 0,
+      "transfer": 10536
+    },
+    {
+      "path": "news",
+      "homeTtfb": 513.7000000476837,
+      "homeLcp": 704,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 328.2999999523163,
+      "clickFcp": 428.39990234375,
+      "activation": 0,
+      "transfer": 15249
+    },
+    {
+      "path": "services",
+      "homeTtfb": 301.2999999523163,
+      "homeLcp": 424,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 231.90000009536743,
+      "clickFcp": 352.400146484375,
+      "activation": 0,
+      "transfer": 11961
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 319.2999999523163,
+      "homeLcp": 444,
+      "homeCls": 0.010915373273935828,
+      "navTTFB": 221.89999985694885,
+      "clickFcp": 348.19970703125,
+      "activation": 0,
+      "transfer": 10536
+    },
+    {
+      "path": "about",
+      "homeTtfb": 286.40000009536743,
+      "homeLcp": 452,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 249.60000014305115,
+      "clickFcp": 460.500244140625,
+      "activation": 0,
+      "transfer": 13420
+    },
+    {
+      "path": "services",
+      "homeTtfb": 281.5,
+      "homeLcp": 432,
+      "homeCls": 0.011049479618778935,
+      "navTTFB": 235.09999990463257,
+      "clickFcp": 381,
+      "activation": 0,
+      "transfer": 11991
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 290.40000009536743,
+      "homeLcp": 512,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 240.39999985694885,
+      "clickFcp": 372.89990234375,
+      "activation": 0,
+      "transfer": 10536
+    },
+    {
+      "path": "about",
+      "homeTtfb": 253.79999995231628,
+      "homeLcp": 432,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 235.90000009536743,
+      "clickFcp": 360.400146484375,
+      "activation": 0,
+      "transfer": 13420
+    },
+    {
+      "path": "news",
+      "homeTtfb": 257.5,
+      "homeLcp": 376,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 361.69999980926514,
+      "clickFcp": 480.999755859375,
+      "activation": 0,
+      "transfer": 15335
+    }
+  ],
+  "after": [
+    {
+      "path": "services",
+      "homeTtfb": 104.5,
+      "homeLcp": 292,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 3.799999952316284,
+      "clickFcp": 384.5,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 116.09999990463257,
+      "homeLcp": 284,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 2.5999999046325684,
+      "clickFcp": 168.300048828125,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "about",
+      "homeTtfb": 101.5,
+      "homeLcp": 232,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 4,
+      "clickFcp": 100.500244140625,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "news",
+      "homeTtfb": 93.59999990463257,
+      "homeLcp": 204,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 47,
+      "clickFcp": 843,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 93.79999995231628,
+      "homeLcp": 244,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 8.100000143051147,
+      "clickFcp": 124.900146484375,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "about",
+      "homeTtfb": 89.20000004768372,
+      "homeLcp": 212,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 3.6999998092651367,
+      "clickFcp": 80.599853515625,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "news",
+      "homeTtfb": 106.29999995231628,
+      "homeLcp": 280,
+      "homeCls": 0.042547426694181885,
+      "navTTFB": 35,
+      "clickFcp": 124.89990234375,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "services",
+      "homeTtfb": 107.40000009536743,
+      "homeLcp": 244,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 3.5,
+      "clickFcp": 80.400146484375,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "about",
+      "homeTtfb": 98.20000004768372,
+      "homeLcp": 268,
+      "homeCls": 0.015149155973374271,
+      "navTTFB": 1.9000000953674316,
+      "clickFcp": 92.5,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "news",
+      "homeTtfb": 113.60000014305115,
+      "homeLcp": 276,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 9.400000095367432,
+      "clickFcp": 184.800048828125,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "services",
+      "homeTtfb": 101.79999995231628,
+      "homeLcp": 240,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 5.5,
+      "clickFcp": 92.69970703125,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 95.40000009536743,
+      "homeLcp": 216,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 2,
+      "clickFcp": 84.400146484375,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "news",
+      "homeTtfb": 88.70000004768372,
+      "homeLcp": 236,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 41.799999952316284,
+      "clickFcp": 140.300048828125,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "services",
+      "homeTtfb": 286.10000014305115,
+      "homeLcp": 428,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 2.6000001430511475,
+      "clickFcp": 84.5,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 98.60000014305115,
+      "homeLcp": 220,
+      "homeCls": 0.042547426694181885,
+      "navTTFB": 3.0999999046325684,
+      "clickFcp": 100.39990234375,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "about",
+      "homeTtfb": 96.20000004768372,
+      "homeLcp": 208,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 21.600000143051147,
+      "clickFcp": 316.89990234375,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "services",
+      "homeTtfb": 107,
+      "homeLcp": 244,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 4.900000095367432,
+      "clickFcp": 144.89990234375,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "routes",
+      "homeTtfb": 83,
+      "homeLcp": 256,
+      "homeCls": 0.015149155973374271,
+      "navTTFB": 4.900000095367432,
+      "clickFcp": 112.39990234375,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "about",
+      "homeTtfb": 116.09999990463257,
+      "homeLcp": 260,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 5.799999952316284,
+      "clickFcp": 92.699951171875,
+      "activation": 0,
+      "transfer": 0
+    },
+    {
+      "path": "news",
+      "homeTtfb": 97.40000009536743,
+      "homeLcp": 228,
+      "homeCls": 0.01114667853210198,
+      "navTTFB": 3,
+      "clickFcp": 84.5,
+      "activation": 0,
+      "transfer": 0
+    }
+  ],
+  "mobile-before": [
+    {
+      "home": {
+        "ttfb": 260.09999990463257,
+        "lcp": 2796,
+        "cls": 0,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/NewsArticle.BVe-phBv.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/hpf-contact-analytics.js"
+        ]
+      },
+      "link": {
+        "clickFcp": 1093.199951171875,
+        "ttfb": 213.40000009536743,
+        "transfer": 11961
+      }
+    },
+    {
+      "home": {
+        "ttfb": 247.79999995231628,
+        "lcp": 828,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/NewsArticle.BVe-phBv.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/hpf-contact-analytics.js"
+        ]
+      },
+      "link": {
+        "clickFcp": 689.10009765625,
+        "ttfb": 210.79999995231628,
+        "transfer": 11991
+      }
+    },
+    {
+      "home": {
+        "ttfb": 279.30000019073486,
+        "lcp": 904,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/_astro/NewsArticle.BVe-phBv.css",
+          "/hpf-contact-analytics.js"
+        ]
+      },
+      "link": {
+        "clickFcp": 995.800048828125,
+        "ttfb": 346.7000000476837,
+        "transfer": 11961
+      }
+    },
+    {
+      "home": {
+        "ttfb": 276.2999999523163,
+        "lcp": 852,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/brand/hpf-mark.svg",
+          "/hpf-contact-analytics.js"
+        ]
+      },
+      "link": {
+        "clickFcp": 692.400146484375,
+        "ttfb": 220.5,
+        "transfer": 11961
+      }
+    },
+    {
+      "home": {
+        "ttfb": 320.39999985694885,
+        "lcp": 1168,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/NewsArticle.BVe-phBv.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/brand/hpf-mark.svg"
+        ]
+      },
+      "link": {
+        "clickFcp": 841.5,
+        "ttfb": 235.70000004768372,
+        "transfer": 11961
+      }
+    }
+  ],
+  "mobile-after": [
+    {
+      "home": {
+        "ttfb": 760.4000000953674,
+        "lcp": 1500,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/hpf-contact-analytics.js",
+          "/_astro/NewsArticle.BVe-phBv.css"
+        ]
+      },
+      "link": {
+        "clickFcp": 764.699951171875,
+        "ttfb": 230,
+        "transfer": 12366
+      }
+    },
+    {
+      "home": {
+        "ttfb": 160.29999995231628,
+        "lcp": 844,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/NewsArticle.BVe-phBv.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/hpf-contact-analytics.js"
+        ]
+      },
+      "link": {
+        "clickFcp": 819.39990234375,
+        "ttfb": 126.19999980926514,
+        "transfer": 12380
+      }
+    },
+    {
+      "home": {
+        "ttfb": 146.20000004768372,
+        "lcp": 664,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/_astro/NewsArticle.BVe-phBv.css",
+          "/hpf-contact-analytics.js"
+        ]
+      },
+      "link": {
+        "clickFcp": 575.60009765625,
+        "ttfb": 107.79999995231628,
+        "transfer": 12419
+      }
+    },
+    {
+      "home": {
+        "ttfb": 320.89999985694885,
+        "lcp": 924,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/hpf-contact-analytics.js",
+          "/_astro/NewsArticle.BVe-phBv.css"
+        ]
+      },
+      "link": {
+        "clickFcp": 727.699951171875,
+        "ttfb": 236.79999995231628,
+        "transfer": 12400
+      }
+    },
+    {
+      "home": {
+        "ttfb": 154.20000004768372,
+        "lcp": 756,
+        "cls": 0.0006187302866538297,
+        "resources": [
+          "/cdn-cgi/speculation",
+          "/_astro/SiteLayout.BqfK53is.css",
+          "/_astro/HomePage.CnSqr6UC.css",
+          "/_astro/NewsArticle.BVe-phBv.css",
+          "/hpf-contact-analytics.js"
+        ]
+      },
+      "link": {
+        "clickFcp": 544.400146484375,
+        "ttfb": 104.09999990463257,
+        "transfer": 12380
+      }
+    }
+  ]
+}
