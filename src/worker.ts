@@ -1,6 +1,7 @@
 import { handleInquiry } from "./farsail-inquiry.mjs";
 import { handleSeoPre, transformSeoResponse } from "./seo/worker-seo.mjs";
 import { runIndexNowSweep } from "./seo/indexnow.mjs";
+import { servePublicPage } from "./seo/public-page-cache.mjs";
 import handler, { createScheduledHandler } from "@emdash-cms/cloudflare/worker";
 
 const emdashScheduled = createScheduledHandler();
@@ -73,8 +74,10 @@ export default {
     const seoPre = handleSeoPre(request);
     if (seoPre) return seoPre;
 
-    const response = await handler.fetch!(request, env, ctx);
-    return transformSeoResponse(request, response);
+    return servePublicPage(request, url, ctx, import.meta.env.HPF_PAGE_CACHE_BUILD, async () => {
+      const response = await handler.fetch!(request, env, ctx);
+      return transformSeoResponse(request, response);
+    });
   },
   async scheduled(event, env, ctx) {
     await emdashScheduled(event, env, ctx);

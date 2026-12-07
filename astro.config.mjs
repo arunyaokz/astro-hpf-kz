@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import { randomUUID } from "node:crypto";
 import mdx from "@astrojs/mdx";
 
 import cloudflare from "@astrojs/cloudflare";
@@ -12,7 +13,10 @@ import chineseUI from "./src/cms/chinese-ui.mjs";
 export default defineConfig({
   site: "https://hpf.kz",
   output: "server",
-  vite: { plugins: [chineseUI()] },
+  vite: {
+    plugins: [chineseUI()],
+    define: { "import.meta.env.HPF_PAGE_CACHE_BUILD": JSON.stringify(randomUUID()) },
+  },
   // Kazakh is available for linked CMS content and public news pages.
   i18n: { defaultLocale: "en", locales: ["en", "zh", "ru", "kk"] },
   integrations: [mdx(), react(), emdash({
