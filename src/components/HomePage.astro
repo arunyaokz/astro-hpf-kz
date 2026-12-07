@@ -26,9 +26,11 @@ const carouselLabels = {
 }[lang];
 const heroSlides = ["road", "border", "port"].map(kind => {
   const base = `/images/corporate/hero-holiday-${kind}-20261204`;
-  return { desktop: `${base}.webp`, mobile: `${base}-mobile.webp` };
+  return { desktop: `${base}.webp`, mobile: `${base}-mobile.webp`, portrait: `${base}-portrait-v1.webp` };
 });
 const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
+// The narrow crops use the same 62% horizontal alignment as the mobile hero.
+const heroPortraitMedia = "(max-width: 700px) and (max-aspect-ratio: 9/16)";
 ---
 
 <article class="home">
@@ -36,6 +38,7 @@ const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
     <div class="hero-visual" aria-hidden="true">
       {cms.heroImage ? <EmDashImage image={cms.heroImage} alt="" width={1678} height={945} /> : (
         <picture class="hero-slide-frame" data-hero-current>
+          <source media={heroPortraitMedia} srcset={heroSlides[0].portrait} width="540" height="936" />
           <source media={heroMobileMedia} srcset={heroSlides[0].mobile} width="832" height="936" />
           <img class="hero-slide" src={heroSlides[0].desktop} alt="" width="1664" height="936" fetchpriority="high" decoding="async" />
         </picture>
@@ -54,11 +57,12 @@ const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
       </div>
     </div>
     {!cms.heroImage && <div class="hero-carousel-controls" data-hero-controls data-pause={carouselLabels.pause} data-play={carouselLabels.play} aria-label={carouselLabels.label} hidden>
-      {carouselLabels.slides.map((label, index) => <button type="button" class:list={["hero-dot", {"is-active": index === 0}]} data-hero-src={heroSlides[index].desktop} data-hero-mobile-src={heroSlides[index].mobile} aria-label={label} aria-pressed={index === 0 ? "true" : "false"}><span></span></button>)}
+      {carouselLabels.slides.map((label, index) => <button type="button" class:list={["hero-dot", {"is-active": index === 0}]} data-hero-src={heroSlides[index].desktop} data-hero-mobile-src={heroSlides[index].mobile} data-hero-portrait-src={heroSlides[index].portrait} aria-label={label} aria-pressed={index === 0 ? "true" : "false"}><span></span></button>)}
       <button type="button" class="hero-toggle" data-hero-toggle aria-label={carouselLabels.pause}>Ⅱ</button>
     </div>}
     {!cms.heroImage && <template data-hero-slide>
       <picture class="hero-slide-frame">
+        <source media={heroPortraitMedia} width="540" height="936" />
         <source media={heroMobileMedia} width="832" height="936" />
         <img class="hero-slide" alt="" width="1664" height="936" decoding="async" />
       </picture>
@@ -214,9 +218,10 @@ const heroMobileMedia = "(max-width: 700px) and (max-aspect-ratio: 8/9)";
       if (index === current || !template || !activePicture) return;
 
       const picture = document.importNode(template.content.firstElementChild!, true) as HTMLPictureElement;
-      const source = picture.querySelector('source')!;
+      const [portraitSource, mobileSource] = picture.querySelectorAll('source');
       const image = picture.querySelector('img')!;
-      source.srcset = dots[index].dataset.heroMobileSrc!;
+      portraitSource.srcset = dots[index].dataset.heroPortraitSrc!;
+      mobileSource.srcset = dots[index].dataset.heroMobileSrc!;
       image.fetchPriority = automatic ? 'low' : 'auto';
       image.src = dots[index].dataset.heroSrc!;
       try {
