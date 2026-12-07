@@ -16,6 +16,14 @@ export default defineConfig({
   vite: {
     plugins: [chineseUI()],
     define: { "import.meta.env.HPF_PAGE_CACHE_BUILD": JSON.stringify(randomUUID()) },
+    build: {
+      assetsInlineLimit(filePath) {
+        // The homepage owns this stylesheet. Keep shared styles and all other
+        // assets on Vite's normal policy so other pages can reuse their cache.
+        if (/^_astro\/HomePage\.[\w-]+\.css$/.test(filePath)) return true;
+        return undefined;
+      },
+    },
   },
   // Kazakh is available for linked CMS content and public news pages.
   i18n: { defaultLocale: "en", locales: ["en", "zh", "ru", "kk"] },
