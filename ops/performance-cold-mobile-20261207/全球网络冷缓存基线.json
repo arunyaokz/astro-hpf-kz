@@ -1,0 +1,430 @@
+{
+  "id": "2FDaLA1VBxMy1mfEu00021djB",
+  "type": "http",
+  "status": "finished",
+  "createdAt": "2026-12-07T05:57:53.869Z",
+  "updatedAt": "2026-12-07T05:57:58.136Z",
+  "target": "hpf.kz",
+  "probesCount": 12,
+  "locations": [
+    {
+      "country": "KZ",
+      "city": "Almaty",
+      "limit": 4
+    },
+    {
+      "country": "CN",
+      "city": "Shanghai",
+      "limit": 4
+    },
+    {
+      "country": "DE",
+      "city": "Frankfurt",
+      "limit": 4
+    }
+  ],
+  "measurementOptions": {
+    "protocol": "HTTP2",
+    "request": {
+      "path": "/zh/",
+      "method": "GET",
+      "headers": {
+        "Cache-Control": "no-cache",
+        "Accept-Encoding": "gzip, br"
+      }
+    }
+  },
+  "request": {
+    "type": "http",
+    "target": "hpf.kz",
+    "locations": [
+      {
+        "country": "KZ",
+        "city": "Almaty",
+        "limit": 4
+      },
+      {
+        "country": "CN",
+        "city": "Shanghai",
+        "limit": 4
+      },
+      {
+        "country": "DE",
+        "city": "Frankfurt",
+        "limit": 4
+      }
+    ],
+    "measurementOptions": {
+      "protocol": "HTTP2",
+      "request": {
+        "path": "/zh/",
+        "method": "GET",
+        "headers": {
+          "Cache-Control": "no-cache",
+          "Accept-Encoding": "gzip, br"
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "probeOrder": 1,
+      "probe": {
+        "city": "Almaty",
+        "country": "KZ",
+        "asn": 49791,
+        "network": "Newserverlife",
+        "tags": [
+          "datacenter-network",
+          "u-gWasik"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 383,
+        "dns": 110,
+        "tcp": 3,
+        "tls": 10,
+        "firstByte": 252,
+        "download": 8
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "rt;dur=0;desc=\"Runtime init\", render;dur=212;desc=\"Page render\", mw;dur=212;desc=\"Total middleware\", db.total;dur=477;desc=\"DB total\", db.count;dur=5;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=212;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=238",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba4ebe474f8-ALA"
+      }
+    },
+    {
+      "probeOrder": 2,
+      "probe": {
+        "city": "Almaty",
+        "country": "KZ",
+        "asn": 58061,
+        "network": "Scalaxy",
+        "tags": [
+          "datacenter-network",
+          "u-ishosting"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 1156,
+        "dns": 111,
+        "tcp": 77,
+        "tls": 99,
+        "firstByte": 824,
+        "download": 45
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=104;desc=\"Setup probe\", rt;dur=104;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=104;desc=\"Auto-seed gate\", rt.plugins;dur=104;desc=\"Plugin states\", rt.hookselections;dur=104;desc=\"Exclusive hook selections\", rt.site;dur=104;desc=\"Site info options\", rt.db;dur=104;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=81;desc=\"Page render\", mw;dur=185;desc=\"Total middleware\", db.total;dur=705;desc=\"DB total\", db.count;dur=8;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=185;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=484,cfOrigin;dur=0,cfWorker;dur=235",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba62c0d34d3-WAW"
+      }
+    },
+    {
+      "probeOrder": 3,
+      "probe": {
+        "city": "Almaty",
+        "country": "KZ",
+        "asn": 48716,
+        "network": "Internet Company",
+        "tags": [
+          "datacenter-network"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 822,
+        "dns": 92,
+        "tcp": 68,
+        "tls": 77,
+        "firstByte": 583,
+        "download": 2
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=86;desc=\"Setup probe\", rt;dur=86;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=86;desc=\"Auto-seed gate\", rt.plugins;dur=86;desc=\"Plugin states\", rt.hookselections;dur=86;desc=\"Exclusive hook selections\", rt.site;dur=86;desc=\"Site info options\", rt.db;dur=86;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=68;desc=\"Page render\", mw;dur=154;desc=\"Total middleware\", db.total;dur=618;desc=\"DB total\", db.count;dur=9;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=154;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=305,cfOrigin;dur=0,cfWorker;dur=196",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba5cd19275e-WAW"
+      }
+    },
+    {
+      "probeOrder": 4,
+      "probe": {
+        "city": "Almaty",
+        "country": "KZ",
+        "asn": 202422,
+        "network": "G-Core Labs",
+        "tags": [
+          "datacenter-network"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 245,
+        "dns": 93,
+        "tcp": 3,
+        "tls": 19,
+        "firstByte": 126,
+        "download": 4
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "rt;dur=0;desc=\"Runtime init\", render;dur=81;desc=\"Page render\", mw;dur=81;desc=\"Total middleware\", db.total;dur=81;desc=\"DB total\", db.count;dur=1;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=81;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=93",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba4e89c2db9-ALA"
+      }
+    },
+    {
+      "probeOrder": 5,
+      "probe": {
+        "city": "Shanghai",
+        "country": "CN",
+        "asn": 17621,
+        "network": "China Unicom Shanghai network",
+        "tags": [
+          "eyeball-network"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 2698,
+        "dns": 134,
+        "tcp": 188,
+        "tls": 215,
+        "firstByte": 2158,
+        "download": 3
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=370;desc=\"Setup probe\", rt;dur=373;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=373;desc=\"Auto-seed gate\", rt.plugins;dur=373;desc=\"Plugin states\", rt.hookselections;dur=373;desc=\"Exclusive hook selections\", rt.site;dur=373;desc=\"Site info options\", rt.db;dur=373;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=479;desc=\"Page render\", mw;dur=852;desc=\"Total middleware\", db.total;dur=3183;desc=\"DB total\", db.count;dur=10;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=852;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=762,cfOrigin;dur=0,cfWorker;dur=925",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba98ce4f4fc-HKG"
+      }
+    },
+    {
+      "probeOrder": 6,
+      "probe": {
+        "city": "Shanghai",
+        "country": "CN",
+        "asn": 45090,
+        "network": "Shenzhen Tencent Computer Systems Company",
+        "tags": [
+          "datacenter-network"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 1932,
+        "dns": 94,
+        "tcp": 228,
+        "tls": 236,
+        "firstByte": 1373,
+        "download": 1
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=82;desc=\"Setup probe\", rt;dur=82;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=80;desc=\"Auto-seed gate\", rt.plugins;dur=80;desc=\"Plugin states\", rt.hookselections;dur=80;desc=\"Exclusive hook selections\", rt.site;dur=80;desc=\"Site info options\", rt.db;dur=80;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=53;desc=\"Page render\", mw;dur=135;desc=\"Total middleware\", db.total;dur=564;desc=\"DB total\", db.count;dur=9;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=135;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=365,cfOrigin;dur=0,cfWorker;dur=183",
+        "content-encoding": "br",
+        "cf-ray": "a6614baa280adc45-AMS"
+      }
+    },
+    {
+      "probeOrder": 7,
+      "probe": {
+        "city": "Shanghai",
+        "country": "CN",
+        "asn": 55990,
+        "network": "Huawei Cloud Service data center",
+        "tags": [
+          "datacenter-network",
+          "u-moonteach"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 3750,
+        "dns": 1422,
+        "tcp": 249,
+        "tls": 444,
+        "firstByte": 1634,
+        "download": 1
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=279;desc=\"Setup probe\", rt;dur=285;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=285;desc=\"Auto-seed gate\", rt.plugins;dur=285;desc=\"Plugin states\", rt.hookselections;dur=285;desc=\"Exclusive hook selections\", rt.site;dur=285;desc=\"Site info options\", rt.db;dur=285;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=369;desc=\"Page render\", mw;dur=654;desc=\"Total middleware\", db.total;dur=2444;desc=\"DB total\", db.count;dur=10;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=654;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=676,cfOrigin;dur=0,cfWorker;dur=696",
+        "content-encoding": "br",
+        "cf-ray": "a6614bb35e172f76-LAX"
+      }
+    },
+    {
+      "probeOrder": 8,
+      "probe": {
+        "city": "Shanghai",
+        "country": "CN",
+        "asn": 9929,
+        "network": "CHINA UNICOM Industrial Internet Backbone",
+        "tags": [
+          "eyeball-network",
+          "u-wjy20030407",
+          "u-wjy20030407:wjy",
+          "u-wjy20030407:cn-shanghai-1"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 1967,
+        "dns": 479,
+        "tcp": 45,
+        "tls": 56,
+        "firstByte": 1386,
+        "download": 1
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=325;desc=\"Setup probe\", rt;dur=325;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=294;desc=\"Auto-seed gate\", rt.plugins;dur=294;desc=\"Plugin states\", rt.hookselections;dur=294;desc=\"Exclusive hook selections\", rt.site;dur=294;desc=\"Site info options\", rt.db;dur=294;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=503;desc=\"Page render\", mw;dur=828;desc=\"Total middleware\", db.total;dur=3014;desc=\"DB total\", db.count;dur=11;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=828;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=407,cfOrigin;dur=0,cfWorker;dur=929",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba8396e9212-HKG"
+      }
+    },
+    {
+      "probeOrder": 9,
+      "probe": {
+        "city": "Frankfurt",
+        "country": "DE",
+        "asn": 31898,
+        "network": "Oracle",
+        "tags": [
+          "oci-eu-frankfurt-1",
+          "oci",
+          "datacenter-network"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 800,
+        "dns": 88,
+        "tcp": 2,
+        "tls": 10,
+        "firstByte": 698,
+        "download": 2
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=102;desc=\"Setup probe\", rt;dur=102;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=101;desc=\"Auto-seed gate\", rt.plugins;dur=101;desc=\"Plugin states\", rt.hookselections;dur=101;desc=\"Exclusive hook selections\", rt.site;dur=101;desc=\"Site info options\", rt.db;dur=101;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=69;desc=\"Page render\", mw;dur=171;desc=\"Total middleware\", db.total;dur=711;desc=\"DB total\", db.count;dur=9;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=171;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=454,cfOrigin;dur=0,cfWorker;dur=229",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba46868d2a8-FRA"
+      }
+    },
+    {
+      "probeOrder": 10,
+      "probe": {
+        "city": "Frankfurt",
+        "country": "DE",
+        "asn": 44486,
+        "network": "synlinq.de",
+        "tags": [
+          "datacenter-network",
+          "u-zinnderella"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 1035,
+        "dns": 12,
+        "tcp": 1,
+        "tls": 13,
+        "firstByte": 1008,
+        "download": 1
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=37;desc=\"Setup probe\", rt;dur=50;desc=\"Runtime init\", render;dur=134;desc=\"Page render\", mw;dur=184;desc=\"Total middleware\", db.total;dur=227;desc=\"DB total\", db.count;dur=5;desc=\"Query count\", db.first;dur=2;desc=\"First query at\", db.last;dur=184;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=654,cfOrigin;dur=0,cfWorker;dur=345",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba3ee3739e5-FRA"
+      }
+    },
+    {
+      "probeOrder": 11,
+      "probe": {
+        "city": "Frankfurt",
+        "country": "DE",
+        "asn": 214902,
+        "network": "PFWeb Solutions",
+        "tags": [
+          "datacenter-network",
+          "u-Decicus"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 1025,
+        "dns": 21,
+        "tcp": 1,
+        "tls": 39,
+        "firstByte": 956,
+        "download": 8
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=124;desc=\"Setup probe\", rt;dur=124;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=123;desc=\"Auto-seed gate\", rt.plugins;dur=123;desc=\"Plugin states\", rt.hookselections;dur=123;desc=\"Exclusive hook selections\", rt.site;dur=123;desc=\"Site info options\", rt.db;dur=123;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=96;desc=\"Page render\", mw;dur=220;desc=\"Total middleware\", db.total;dur=853;desc=\"DB total\", db.count;dur=11;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=220;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=618,cfOrigin;dur=0,cfWorker;dur=317",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba42d323801-FRA"
+      }
+    },
+    {
+      "probeOrder": 12,
+      "probe": {
+        "city": "Frankfurt",
+        "country": "DE",
+        "asn": 3214,
+        "network": "xTom",
+        "tags": [
+          "eyeball-network",
+          "u-zGato"
+        ]
+      },
+      "status": "finished",
+      "statusCode": 200,
+      "timings": {
+        "total": 576,
+        "dns": 9,
+        "tcp": 1,
+        "tls": 9,
+        "firstByte": 556,
+        "download": 1
+      },
+      "headers": {
+        "content-type": "text/html",
+        "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        "server-timing": "setup;dur=87;desc=\"Setup probe\", rt;dur=88;desc=\"Runtime init\", rt.secrets;dur=0;desc=\"Validate encryption key\", rt.seedcheck;dur=88;desc=\"Auto-seed gate\", rt.plugins;dur=88;desc=\"Plugin states\", rt.hookselections;dur=88;desc=\"Exclusive hook selections\", rt.site;dur=88;desc=\"Site info options\", rt.db;dur=88;desc=\"DB init + migration policy\", rt.sandbox;dur=0;desc=\"Sandboxed plugins\", rt.hooks;dur=0;desc=\"Exclusive hook resolution\", rt.cron;dur=0;desc=\"Cron init\", rt.lifecycle;dur=0;desc=\"Config plugin install/activate\", render;dur=63;desc=\"Page render\", mw;dur=151;desc=\"Total middleware\", db.total;dur=623;desc=\"DB total\", db.count;dur=9;desc=\"Query count\", db.first;dur=0;desc=\"First query at\", db.last;dur=151;desc=\"Last query at\", cache.hit;dur=6;desc=\"Cache hits\", cache.miss;dur=4;desc=\"Cache misses\", cfEdge;dur=351,cfOrigin;dur=0,cfWorker;dur=189",
+        "content-encoding": "br",
+        "cf-ray": "a6614ba3dc4fd35e-FRA"
+      }
+    }
+  ]
+}
