@@ -88,6 +88,10 @@ const isWarmable = (url: string) => {
     menu?.showModal();
     opener.setAttribute("aria-expanded", "true");
     closer?.focus();
+    const firstLink = menu?.querySelector<HTMLAnchorElement>("nav [data-warm-navigation]");
+    if (firstLink && document.readyState === "complete" && matchMedia("(pointer: coarse)").matches) {
+      void warmNavigation(firstLink);
+    }
   });
   closer?.addEventListener("click", closeMenu);
   menu?.addEventListener("click", (event) => {
@@ -101,37 +105,38 @@ const isWarmable = (url: string) => {
   const warmed = new Map<string, number>();
   let warmTimer: ReturnType<typeof setTimeout> | undefined;
   const cancelWarm = () => clearTimeout(warmTimer);
-  const warmNavigation = (link: HTMLAnchorElement) => {
-    cancelWarm();
-    warmTimer = setTimeout(async () => {
-      if (document.hidden || !navigator.onLine || connection?.saveData
-        || connection?.effectiveType?.endsWith("2g")) return;
-      const url = link.href;
-      if ((warmed.get(url) ?? 0) > Date.now()) return;
-      warmed.set(url, Infinity);
-      try {
-        // A normal GET primes the HTTP cache. Cloudflare refuses Worker requests
-        // sent with the browser's native Sec-Purpose: prefetch header.
-        const response = await fetch(url, { priority: "low", redirect: "error" });
-        if (!response.ok) {
-          warmed.delete(url);
-          return;
-        }
-        await response.arrayBuffer();
-        warmed.set(url, Date.now() + 8_000);
-      } catch {
+  const warmNavigation = async (link: HTMLAnchorElement) => {
+    if (document.hidden || !navigator.onLine || connection?.saveData
+      || connection?.effectiveType?.endsWith("2g")) return;
+    const url = link.href;
+    if ((warmed.get(url) ?? 0) > Date.now()) return;
+    warmed.set(url, Infinity);
+    try {
+      // A normal GET primes the HTTP cache. Cloudflare refuses Worker requests
+      // sent with the browser's native Sec-Purpose: prefetch header.
+      const response = await fetch(url, { priority: "low", redirect: "error" });
+      if (!response.ok) {
         warmed.delete(url);
+        return;
       }
-    }, 100);
+      await response.arrayBuffer();
+      warmed.set(url, Date.now() + 8_000);
+    } catch {
+      warmed.delete(url);
+    }
+  };
+  const scheduleWarm = (link: HTMLAnchorElement) => {
+    cancelWarm();
+    warmTimer = setTimeout(() => void warmNavigation(link), 100);
   };
 
   document.querySelectorAll<HTMLAnchorElement>("[data-warm-navigation]").forEach((link) => {
     link.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse" || event.pointerType === "pen") warmNavigation(link);
+      if (event.pointerType === "mouse" || event.pointerType === "pen") scheduleWarm(link);
     }, { passive: true });
     link.addEventListener("pointerleave", cancelWarm);
     link.addEventListener("focus", () => {
-      if (link.matches(":focus-visible")) warmNavigation(link);
+      if (link.matches(":focus-visible")) scheduleWarm(link);
     });
     link.addEventListener("blur", cancelWarm);
     link.addEventListener("click", cancelWarm);
