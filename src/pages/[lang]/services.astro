@@ -2,10 +2,10 @@
 export const prerender = false;
 import ServicesPage from "../../components/ServicesPage.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import { loadCorporatePage } from "../../cms/pages";
+import { loadCorporateRoute } from "../../cms/pages";
 const lang = Astro.params.lang;
 if (lang !== "zh" && lang !== "ru") return Astro.rewrite("/404");
-const cms = await loadCorporatePage("services", lang);
+const cms = await loadCorporateRoute("services", lang);
 if (!cms) return Astro.rewrite("/404");
 const page = cms.page;
 const crumbs = lang === "zh"

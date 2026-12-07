@@ -1,9 +1,9 @@
 ---
 export const prerender = false;
-import {loadCorporatePage} from "../cms/pages";
+import {loadCorporateRoute} from "../cms/pages";
 import HomePage from "../components/HomePage.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
-const cms=await loadCorporatePage("home","en");
+const cms=await loadCorporateRoute("home","en");
 if(!cms)return Astro.rewrite("/404");
 ---
 

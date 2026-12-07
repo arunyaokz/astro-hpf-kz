@@ -1,4 +1,4 @@
-import { getEmDashEntry, type ImageValue } from 'emdash';
+import { getEmDashEntry, getRequestContext, type ImageValue } from 'emdash';
 import type { Lang } from '../site-v2';
 import type { SERVICES_COPY } from '../services-content';
 import type { ROUTE_NETWORK_COPY } from '../routes-content';
@@ -29,4 +29,21 @@ export async function loadSiteSettings(lang: Lang) {
   const [footer, contacts] = await Promise.all([loadCorporatePage('footer',lang),loadCorporatePage('contacts','zh')]);
   if (!footer || !contacts) throw new Error('请先在后台发布页脚和全站联系方式。');
   return {footer, contacts, localized: contacts[lang]};
+}
+
+type CorporateRoute = 'home' | 'services' | 'routes' | 'company';
+
+export function loadCorporateRoute<K extends CorporateRoute>(kind: K, lang: Lang) {
+  const page = loadCorporatePage(kind, lang);
+  const context = getRequestContext();
+  if (context && !context.editMode && !context.preview && !context.dbIsIsolated) {
+    // Start the shared layout queries while the route entry is in flight.
+    // EmDash reuses these promises in the layout within this request.
+    // The layout still handles its own errors, and missing route entries still rewrite to 404.
+    void Promise.allSettled([
+      loadCorporatePage('header', lang),
+      loadSiteSettings(lang),
+    ]);
+  }
+  return page;
 }
