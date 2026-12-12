@@ -1,8 +1,17 @@
 // Work with the existing enquiry shape. Guided answers are a fresh merge on every review.
 const fieldKeys = ['from', 'to', 'cargo', 'weight', 'pieces', 'volume', 'dimensions', 'ready', 'window', 'service', 'notes'];
-const rack = /货架|\b(?:warehouse\s+)?racks?\b|\bshelving\b|стеллаж/iu;
-const equipment = /设备|机械|机床|叉车|挖掘机|\b(?:machinery|machines?|equipment|forklifts?|excavators?)\b|оборудован|стан(?:ок|к)|спецтехник/iu;
-const spareParts = /(?:设备|机械|机床|叉车|挖掘机)(?:的)?(?:零件|配件|备件)|\b(?:machinery|machines?|equipment|forklifts?|excavators?)\s+(?:spare\s+)?parts\b|запчаст\p{L}*\s+(?:для\s+)?(?:оборудован|станк|спецтехник)/iu;
+const rack = /货架|\b(?:racks?|racking|shelving)\b|стеллаж/iu;
+const zhEquipment = String.raw`(?:设备|机械|机床|车床|铣床|钻床|镗床|磨床|加工中心|叉车|挖掘机)`;
+const enEquipment = String.raw`\b(?:machinery|machines?|equipment|lathes?|milling machines?|machining cent(?:er|re)s?|turning cent(?:er|re)s?|cnc mills?|forklifts?|excavators?)\b`;
+const ruEquipment = String.raw`(?:оборудован\p{L}*|(?:токарн\p{L}*|фрезерн\p{L}*|сверлильн\p{L}*)\s+(?:стан(?:ок|к)\p{L}*|центр\p{L}*)|обрабатывающ\p{L}*\s+центр\p{L}*|стан(?:ок|к)\p{L}*|спецтехник\p{L}*)`;
+const equipment = new RegExp([zhEquipment, enEquipment, ruEquipment].join('|'), 'iu');
+const enParts = String.raw`\b(?:(?:spare|replacement)\s+)?parts\b`;
+const standaloneParts = new RegExp([
+  String.raw`${zhEquipment}+的?(?:零件|配件|备件)`,
+  String.raw`${enEquipment}[ -]+${enParts}`,
+  String.raw`${enParts}\s+for\s+(?:(?:a|an|the|cnc)\s+)*${enEquipment}`,
+  String.raw`(?:запчаст|детал|комплектующ)\p{L}*\s+(?:для\s+)?${ruEquipment}`,
+].join('|'), 'giu');
 const packagingInPieces = /木箱|纸箱|托盘|无包装|裸装|[包捆袋桶]$|\b(?:crates?|cartons?|pallets?|bags?|bundles?|drums?|unpacked)\b|деревянн|картон|паллет|поддон|мешк|без упаковки/iu;
 const knownInNotes = {
   packaging: /木箱|纸箱|托盘|裸装|包装方式\s*[—:：]|\b(?:packed in|wooden crates?|cardboard cartons?|on pallets|unpacked|packaging\s*[—:])|деревянн\p{L}* ящик|картон\p{L}* короб|на поддон|без упаковки|упаковка\s*[—:]/iu,
@@ -96,7 +105,7 @@ export function planGuide(data, lang) {
   const fields = getFields(data);
   const conflicts = conflictKeys(data);
   const cargo = conflicts.has('cargo') ? '' : fields.cargo;
-  const kind = rack.test(cargo) ? 'racks' : equipment.test(cargo) && !spareParts.test(cargo) ? 'equipment' : 'general';
+  const kind = rack.test(cargo) ? 'racks' : equipment.test(cargo.replace(standaloneParts, '')) ? 'equipment' : 'general';
   const missing = ['weight', 'pieces', 'window'].filter(key => !fields[key].trim() && !conflicts.has(key));
   if (!conflicts.has('service') && knownServices(data).length < serviceChoices.length) missing.push('services');
   if (!fields.dimensions.trim() && !conflicts.has('dimensions')) missing.push('rows');
@@ -111,7 +120,7 @@ export function planGuide(data, lang) {
 
 function simplePackageCount(pieces) {
   // Ranges, mixed packages and cargo units such as machines or rolls are not totals.
-  const match = pieces.trim().match(/^([1-9]\d*)\s*(?:件|个?(?:木箱|纸箱|箱|木?托盘|包|捆|袋|桶)|packages?|pcs?\.?|pieces?|(?:wooden )?crates?|boxes|box|pallets?|cartons?|bags?|bundles?|drums?|(?:грузовых |груз\. )?мест(?:о|а)?|(?:деревянных )?ящик(?:а|ов)?|короб(?:ка|ки|ок)|поддон(?:а|ов)?|паллет(?:а|ы)?)?$/iu);
+  const match = pieces.trim().match(/^([1-9]\d*)\s*(?:件|个?(?:木箱|纸箱|箱|木?托盘|包|捆|袋|桶)|packages?|pcs?\.?|pieces?|(?:wooden )?crates?|boxes|box|pallets?|cartons?|bags?|bundles?|drums?|(?:грузовых |груз\. )?мест(?:о|а)?|(?:деревянных )?ящик(?:а|ов)?|короб(?:ка|ки|ок)|поддон(?:а|ов)?|паллет(?:а|ы)?|связ(?:ка|ки|ок))?$/iu);
   return match && integer(match[1]) ? BigInt(match[1]) : null;
 }
 

@@ -25,6 +25,19 @@ test('chooses branch from explicit cargo in all three languages', () => {
   assert.equal(planGuide(data({cargo:'货架'}, [{key:'cargo', values:['机械', '货架']}]), 'zh').kind, 'general');
 });
 
+test('recognizes machine tools and keeps their standalone spare parts in general cargo', () => {
+  for (const [lang, machines, parts] of [
+    ['zh', ['数控车床', '立式铣床', '五轴加工中心'], ['数控车床配件', '机械设备的备件']],
+    ['en', ['CNC lathe', 'Vertical milling machine', 'Machining centre'], ['Lathe spare parts', 'Parts for CNC lathes']],
+    ['ru', ['Токарный станок с ЧПУ', 'Фрезерный станок', 'Обрабатывающий центр'], ['Запчасти для токарного станка', 'Комплектующие для обрабатывающего центра']],
+  ]) {
+    for (const cargo of machines) assert.equal(planGuide(data({cargo}), lang).kind, 'equipment', cargo);
+    for (const cargo of parts) assert.equal(planGuide(data({cargo}), lang).kind, 'general', cargo);
+  }
+  assert.equal(planGuide(data({cargo:'Machinery and lathe spare parts'}), 'en').kind, 'equipment');
+  assert.equal(planGuide(data({cargo:'Warehouse racking'}), 'en').kind, 'racks');
+});
+
 test('does not ask for known or disputed values', () => {
   const enquiry = data({
     cargo:'机械设备', pieces:'8 个木箱', window:'月底前', notes:'最重单件 350 kg，装车需要吊装',
@@ -114,7 +127,7 @@ test('compares precise comparable gross weight without inferring a total', () =>
 });
 
 test('checks comparable package counts and accepts sizes without a count', () => {
-  for (const [lang, pieces] of [['zh','4 个木箱'], ['en','4 wooden crates'], ['ru','4 грузовых места']]) {
+  for (const [lang, pieces] of [['zh','4 个木箱'], ['en','4 wooden crates'], ['ru','4 грузовых места'], ['ru', '4 связки']]) {
     const enquiry = data({cargo:'Racks', pieces});
     assert.ok(applyGuide(enquiry, {rows:[size('3')]}, lang).errors.rows);
     assert.ok(applyGuide(enquiry, {rows:[size('5'), size()]}, lang).errors.rows);
