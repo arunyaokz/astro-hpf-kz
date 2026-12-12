@@ -1,7 +1,7 @@
 // Only the homepage includes this entry. Allow open-in-new-tab and plain HTML navigation.
 const options = document.querySelector<HTMLElement>('[data-freight-options]');
 const original = document.querySelector<HTMLAnchorElement>('a.hero-primary[data-freight]');
-if (options && original && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+if (options && original && typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function') {
   const lang = options.dataset.lang || 'en';
   const href = original.getAttribute('href');
   let pending = false;
