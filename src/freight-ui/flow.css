@@ -84,3 +84,29 @@ dialog.inq [role=status] a{text-decoration:underline}
   dialog.inq :is(input,textarea){font-size:16px}
   dialog.inq .inq-acts button.inq-primary{flex-grow:1}
 }
+
+/* Let all facts be checked without consulting a second copy of the original message. */
+dialog.inq.inq-structured{width:min(710px,calc(100vw - 24px))}
+dialog.inq-structured .inq-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:16px 0 0}
+dialog.inq-structured .inq-field{min-width:0}
+dialog.inq-structured .inq-fields label{margin:0}
+dialog.inq-structured .inq-wide{grid-column:1/-1}
+dialog.inq-structured .inq-field textarea{min-height:72px;padding:10px 13px;line-height:1.55}
+dialog.inq-structured .inq-field input{padding-block:9px}
+dialog.inq-structured .inq-diff{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+dialog.inq-structured .inq-diff p{width:100%;font-size:13px;color:#844603;line-height:1.5}
+dialog.inq-structured .inq-diff button{max-width:100%;white-space:normal;height:auto;min-height:40px;overflow-wrap:anywhere;padding:7px 12px}
+dialog.inq-structured .inq-diff [aria-pressed=true]{background:#eaf2ff;border-color:#6890cc}
+dialog.inq-structured .inq-record{padding:0;margin:0}
+dialog.inq-structured .inq-record>div{display:grid;grid-template-columns:34% minmax(0,1fr);gap:16px;align-items:baseline;padding:10px 0;border-bottom:1px solid #e4ebf3}
+dialog.inq-structured .inq-record :is(dt,dd){margin:0;font-size:15px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+dialog.inq-structured .inq-record dt{font-size:14px;color:#52667d}
+dialog.inq-structured .inq-record dd{font-weight:550}
+dialog.inq-structured .inq-record .inq-missing{font-weight:400;color:#68788b}
+dialog.inq-structured footer{padding-top:20px}
+@media(max-width:570px){
+  dialog.inq-structured .inq-fields{grid-template-columns:minmax(0,1fr);gap:12px}
+  dialog.inq-structured .inq-record>div{gap:12px;grid-template-columns:36% minmax(0,1fr)}
+  dialog.inq-structured .inq-record :is(dt,dd){font-size:14px}
+  dialog.inq-structured .inq-acts .inq-primary:nth-child(4){width:100%;margin-top:4px}
+}

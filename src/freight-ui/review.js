@@ -1,6 +1,6 @@
 import './flow.css';
 import { say, labels, title, closeLabel, privateNote } from './copy.js';
-import { stageDraft } from './handoff';
+import { draftLimits, stageDraft } from './handoff';
   const dlg = document.createElement('dialog');
   dlg.className = 'inq';
   dlg.setAttribute('aria-labelledby', 'inq-title');
@@ -92,13 +92,76 @@ function confirmedInfo(fields=keys) {
 function summary(){
   return [title,confirmedInfo(['from','to','cargo']),state.draft].filter(Boolean).join('\n');
 }
+const aiLabels = {
+  from:labels.from, to:labels.to, cargo:labels.cargo,
+  weight:labels.weight, pieces:labels.pieces,
+  volume:say('总体积','Total volume','Общий объём'),
+  dimensions:say('包装尺寸','Packed dimensions','Габариты в упаковке'),
+  ready:say('可提货时间','Ready for collection','Когда груз готов'),
+  window:say('期望到达时间','Requested delivery','Желаемый срок доставки'),
+  service:say('所需服务','Services needed','Какие услуги нужны'),
+  notes:labels.more,
+};
+const aiKeys = Object.keys(aiLabels);
+const noteKeys = ['weight','pieces','volume','dimensions','ready','service','notes'];
+const aiTitle = say('运输询价单','Freight enquiry','Заявка на перевозку');
+const aiSteps = say(['核对信息','询价单'],['Check details','Enquiry'],['Проверка данных','Заявка']);
+const aiLimit = key => key==='cargo' ? draftLimits.cargo : 500;
+const fieldText = (key,value) => typeof value==='string'
+  ? (key==='notes' ? value.replace(/\r\n?/g,'\n') : value.replace(/[\r\n]+/g,' ')).trim() : '';
+function aiData() {
+  return Object.fromEntries(aiKeys.map(k=>[k,state[k]]));
+}
+function aiLines(keys) {
+  return keys.filter(k=>state[k]).map(k=>aiLabels[k]+' — '+state[k]).join('\n');
+}
+function aiSummary(){
+  return [aiTitle,...aiKeys.map(k=>aiLabels[k]+' — '+(state[k]||pending))].join('\n');
+}
+function saveJson() {
+  const data=new Blob([JSON.stringify(aiData(),null,2)+'\n'],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(data);
+  const link=document.createElement('a');
+  link.download='HPF-freight-enquiry.json';
+  link.href=url;
+  dlg.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function aiReview() {
+  const instructions = say('请核对 AI 整理的内容。不确定的项目可留空。','Check the AI draft. Leave anything you’re unsure about blank.','Проверьте данные, которые собрал ИИ. Если чего-то не знаете, оставьте поле пустым.');
+  const conflictHint=say('说法不一致，请选一项或直接修改。','These values differ. Choose one or type a correction.','Данные расходятся. Выберите вариант или укажите верное значение.');
+  const fields=aiKeys.map(k=>{
+    const id='inq-'+k;
+    const options=state.choices[k];
+    const controls='id="'+id+'" name="'+k+'" maxlength="'+aiLimit(k)+'" autocomplete="off" placeholder="'+pending+'"'+(options?' aria-describedby="'+id+'-hint"':'');
+    const field=k==='notes'?'<textarea '+controls+' rows="2">'+esc(state[k])+'</textarea>':'<input '+controls+' value="'+esc(state[k])+'">';
+    const choices=options?'<div class="inq-diff"><p id="'+id+'-hint">'+conflictHint+'</p>'+options.map((s,i)=>
+      '<button type="button" data-act="choose" data-key="'+k+'" data-index="'+i+'" aria-pressed="'+(s===state[k])+'">'+esc(s)+'</button>').join('')+'</div>':'';
+    return '<div class="inq-field'+(k==='notes'||options?' inq-wide':'')+'"><label for="'+id+'">'+aiLabels[k]+'</label>'+field+choices+'</div>';
+  }).join('');
+  return '<p class="inq-sub">'+instructions+'</p><div class="inq-fields">'+fields+'</div>';
+}
+function aiPreview() {
+  return '<dl class="inq-record">'+aiKeys.map(k=>'<div><dt>'+aiLabels[k]+'</dt><dd'+(state[k]?'':' class="inq-missing"')+'>'+esc(state[k]||pending)+'</dd></div>').join('')+'</dl>';
+}
 function render(){
-  const p=plan();
+  const ai=!!context.ai;
+  const p=ai?null:plan();
   const inputs=keys.slice(0,5).map(key=>'<label>'+labels[key]+'<input autocomplete="off" name="'+key+'" maxlength="'+limits[key]+'" placeholder="'+pending+'" value="'+esc(state[key])+'"></label>').join('');
-  const progress = '<div class="inq-progress">'+steps.map((label,i)=>'<span '+(i===page?'aria-current="step"':'')+'><b>'+(i+1)+'</b>'+label+'</span>').join('<i></i>')+'</div>';
+  const progress = '<div class="inq-progress">'+(ai?aiSteps:steps).map((label,i)=>'<span '+(i===page?'aria-current="step"':'')+'><b>'+(i+1)+'</b>'+label+'</span>').join('<i></i>')+'</div>';
   const headline = '<header><div><span>HPF<span class="inq-dot">.</span></span>'+title+'</div>'+btn('close','<svg width="18" height="18" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>')+'</header>';
   let content,buttons;
-  if(page===0) {
+  dlg.classList.toggle('inq-structured',ai);
+  if(ai && page===0) {
+    content=aiReview();
+    buttons=btn('edit',say('返回编辑','Back','Назад'))+btn('next',say('预览询价单','Preview enquiry','Проверить заявку')+arrow,true);
+  } else if(ai) {
+    content=aiPreview();
+    buttons=btn('back',say('修改信息','Edit','Изменить'))+btn('copy',copyIcon+say('复制询价单','Copy','Копировать'))+
+      btn('download',say('下载 JSON','Download JSON','Скачать JSON'))+btn('contact',say('填写联系方式','Contact details','К контактам')+arrow,true);
+  } else if(page===0) {
     content='<div class="inq-raw">'+esc(state.raw)+'</div><div class="inq-fields">'+inputs+'</div><label class="inq-ask"><span>'+p.ask+'</span><small>'+optional+'</small><input name="more" maxlength="500" value="'+esc(state.more)+'"></label>';
     buttons=btn('edit',say('返回编辑','Back','Назад'))+btn('next',say('查看初步方案','See the plan','Посмотреть план')+arrow,true);
   } else if(page===1){
@@ -109,7 +172,8 @@ function render(){
     content='<div class="inq-raw">'+esc(confirmedInfo(['from','to','cargo']))+'</div><p class="inq-sub">'+say('可编辑补充说明。请核对内容，删去不需要发送的个人或单据信息。','Edit the notes below. Remove any personal or document details you don’t want to share.','Проверьте примечания и удалите лишние сведения из документов и личные данные.')+'</p><label>'+labels.more+'<textarea name="draft" rows="6">'+esc(state.draft)+'</textarea></label>';
     buttons=btn('back',say('返回方案','Back','Назад'))+btn('copy',copyIcon+say('复制询价单','Copy','Копировать'))+btn('contact',say('填写联系方式','Contact details','К контактам')+arrow,true);
   }
-  dlg.innerHTML=headline+'<section class="inq-body">'+progress+'<h2 id="inq-title" tabindex="-1">'+titles[page]+'</h2>'+content+'</section><footer><div class="inq-acts">'+buttons+'</div><div role="status">'+privateNote+'</div></footer>';
+  const heading=ai ? (page===0?titles[0]:aiTitle):titles[page];
+  dlg.innerHTML=headline+'<section class="inq-body">'+progress+'<h2 id="inq-title" tabindex="-1">'+heading+'</h2>'+content+'</section><footer><div class="inq-acts">'+buttons+'</div><div role="status">'+privateNote+'</div></footer>';
   dlg.querySelector('header button').setAttribute('aria-label',closeLabel);
   if(!dlg.open) dlg.showModal();
   dlg.querySelector('h2').focus({preventScroll:true});
@@ -143,8 +207,12 @@ async function copy(text){
   status(say('已复制到剪贴板。','Copied to clipboard.','Текст скопирован.'));
 }
 function handoff(){
-  const draft = {origin:state.from,destination:state.to,cargo:state.cargo,message:state.draft.trim()};
-  if(draft.message.length>2500) return status(say('请将补充说明缩短到 2500 字以内。','Shorten the notes to 2,500 characters.','Сократите примечания до 2500 знаков.'));
+  const draft = {
+    origin:state.from, destination:state.to, cargo:state.cargo,
+    window:context.ai?state.window:'',
+    message:context.ai?aiLines(noteKeys):state.draft.trim()
+  };
+  if(draft.message.length>draftLimits.message) return status(say('补充信息含字段名最多 2500 字，请返回精简后再继续。','Go back and shorten the additional details to 2,500 characters including labels.','Сократите дополнительные сведения до 2500 знаков вместе с названиями полей.'));
   try {
     stageDraft(context.language,draft);
     location.assign(context.contact);
@@ -158,6 +226,14 @@ function handoff(){
 }
 dlg.addEventListener('input',e=>{
   const {name,value}=e.target;
+  if(context.ai) {
+    if(!aiKeys.includes(name)) return;
+    state[name]=fieldText(name,value);
+    for(const choice of e.target.parentElement.querySelectorAll('[data-act=choose]')) {
+      choice.setAttribute('aria-pressed',String(state[name]===choice.textContent));
+    }
+    return;
+  }
   if(name==='draft') state.draft=value;
   if(keys.includes(name)){
     state[name]=value.trim();
@@ -169,8 +245,25 @@ dlg.addEventListener('click', e=>{
   const act=e.target.closest('[data-act]')?.dataset.act;
   if(act==='close') dlg.close();
   if(act==='edit') {dlg.close();document.documentElement.style.overflow=previousOverflow;context.back();}
-  if(act==='next'||act==='back') {page+=act==='next'?1:-1;render();}
-  if(act==='copy') copy(summary());
+  if(act==='choose' && context.ai) {
+    const {key,index}=e.target.closest('button').dataset;
+    const input=dlg.querySelector('#inq-'+key);
+    input.value=state.choices[key][index];
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.focus();
+  }
+  if(act==='next'||act==='back') {
+    if(context.ai && page===0) {
+      const long=aiKeys.find(k=>state[k].length>aiLimit(k));
+      if(long) {
+        dlg.querySelector('#inq-'+long).focus();
+        return status(aiLabels[long]+say('超出长度限制，请精简。',' is too long. Shorten this field.',' — сократите значение.'));
+      }
+    }
+    page+=act==='next'?1:-1;render();
+  }
+  if(act==='copy') copy(context.ai?aiSummary():summary());
+  if(act==='download' && context.ai) saveJson();
   if(act==='contact') handoff();
   if(act==='copy-list') copy([titles[1],confirmedInfo(),plan().route,...plan().checklist.map(([a,b])=>a+' — '+b)].join('\n\n'));
   if(e.target===dlg) {
@@ -182,7 +275,20 @@ dlg.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))doc
 export function resetInquiry(){state=undefined;}
 export function startInquiry(raw,ctx) {
   context=ctx;
-  if(!state || state.raw!==raw){
+  if(ctx.ai) {
+    // A fresh answer can change the result even when the original description did not change.
+    const signature=JSON.stringify([raw,ctx.ai.fields,ctx.ai.conflicts,ctx.ai.turns]);
+    if(state?.signature!==signature) {
+      state={signature,choices:{}};
+      for(const k of aiKeys) {
+        const conflict=ctx.ai.conflicts?.find(c=>c.key===k);
+        state[k]=conflict?'':fieldText(k,ctx.ai.fields?.[k]);
+        if(conflict) {
+          state.choices[k]=[...new Set((conflict.values||[]).map(value=>fieldText(k,value)).filter(Boolean))];
+        }
+      }
+    }
+  } else if(!state || state.signature || state.raw!==raw){
     const manual=extract(ctx.text);
     const voice=extract(ctx.voice);
     const sheet=extract(ctx.sheet);

@@ -1,4 +1,4 @@
-import { takeDraft } from './freight-ui/handoff';
+import { draftLimits, takeDraft } from './freight-ui/handoff';
 const messages = {
   zh: {sending:'正在提交…', success:'询价已收到，我们会与您联系。', failure:'提交未成功，请使用邮件方式发送；若刚才网络中断，可能会产生重复询价。', email:'打开邮件发送'},
   en: {sending:'Sending…', success:'Your enquiry has been received. We will contact you.', failure:'Submission failed. Please send by email. A network interruption may result in a duplicate enquiry.', email:'Send by email'},
@@ -18,7 +18,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry-for
   const draft = !product && location.hash === '#contact' && takeDraft(lang);
   if (draft) {
     for (const [key, value] of Object.entries(draft)) {
-      if (!['origin', 'destination', 'cargo', 'message'].includes(key)) continue;
+      if (!Object.hasOwn(draftLimits, key)) continue;
       const target = form.elements.namedItem(key);
       if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) target.value = value;
     }
@@ -31,6 +31,20 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry-for
     const data = new FormData(form);
     const payload: Record<string, unknown> = {requestId, lang, consent: data.has('consent'), source: sourceRef};
     for (const key of ['name','email','company','phone','cargo','origin','destination','window','message']) payload[key] = String(data.get(key) ?? '').trim();
+    // Match the existing bridge limits before sending. A rejected form stays editable.
+    const tooLong = Object.entries({...draftLimits, name:80, email:254, company:500, phone:200})
+      .find(([key, limit]) => String(payload[key]).length > limit);
+    if (tooLong) {
+      const target = form.elements.namedItem(tooLong[0]);
+      if (target instanceof HTMLElement) target.focus();
+      const n = tooLong[1];
+      if (status) status.textContent = {
+        zh: `请将此项缩短到 ${n} 字以内。`,
+        en: `Shorten this field to ${n} characters or fewer.`,
+        ru: `Сократите текст в этом поле до ${n} знаков.`
+      }[lang];
+      return;
+    }
     const lines = Array.from(data.entries()).filter(([key]) => key !== 'consent').map(([key, value]) => `${key}: ${String(value).trim() || '—'}`);
     const email = `mailto:${form.dataset.contactEmail}?subject=${encodeURIComponent(form.dataset.mailSubject ?? 'HPF.kz freight enquiry')}&body=${encodeURIComponent(lines.join('\n'))}`;
     if (button) button.disabled = true;
