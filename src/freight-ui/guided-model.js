@@ -9,7 +9,7 @@ const knownInNotes = {
   maxWeight: /(?:最重单件|单件最重)[^\d]{0,12}\d|\bheaviest (?:packed )?(?:unit|package)[^\d]{0,24}\d|сам\p{L}* тяж[её]л\p{L}* мест\p{L}*[^\d]{0,24}\d/iu,
   lifting: /(?:需要|需|无需|不用|不需)吊装|吊装\s*[—:：]\s*(?:需要|不需要)|\b(?:lifting|crane) (?:is )?(?:needed|required|not required)|\b(?:no|requires?) (?:a )?(?:crane|lifting)|(?:нужен|нужна|потребуется|не нужен) (?:грузовой )?кран|подъём груза\s*[—:]\s*(?:нужен|не нужен)/iu,
   longest: /最长(?:一)?捆[^\d]{0,12}\d|\blongest (?:packed )?bundle[^\d]{0,24}\d|сам\p{L}* длинн\p{L}* связк\p{L}*[^\d]{0,24}\d/iu,
-  split: /(?:分批送达|分批交货)(?:\s*[—:：]\s*(?:需要|不需要))?|\b(?:split delivery|delivery in batches)\s*(?:[—:]\s*)?(?:needed|required|not required|yes|no)|\b(?:no|needs?) (?:a )?split delivery\b|доставка партиями\s*(?:[—:]\s*)?(?:нужна|не нужна)|(?:нужна|не нужна) доставка партиями/iu,
+  split: /(?:无需|不需要|不用|需要|须|要)分批(?:送达|交货)|分批(?:送达|交货)\s*[—:：]\s*(?:需要|不需要)|\b(?:split delivery|delivery in batches)\s*(?:[—:]\s*)?(?:needed|required|not required|yes|no)|\b(?:no|needs?) (?:a )?split delivery\b|доставка партиями\s*(?:[—:]\s*)?(?:нужна|не нужна)|(?:нужна|не нужна) доставка партиями/iu,
 };
 
 const translations = {
@@ -47,7 +47,13 @@ const translations = {
 };
 
 const packChoices = ['wood', 'carton', 'pallet', 'bare', 'other'];
-const serviceChoices = ['pickup', 'export', 'import', 'delivery'];
+const serviceAliases = {
+  pickup: /^(?:(?:上门|上厂|工厂|仓库)提货|提货|(?:cargo )?(?:pick[ -]?up|collection)(?: (?:from (?:the )?(?:factory|warehouse)|at origin))?|забор груза(?: со склада| с завода)?)$/iu,
+  export: /^(?:(?:中国|起运地)?出口(?:报关|清关)|export (?:customs clearance|clearance|customs declaration)|экспортное (?:таможенное )?оформление|таможенное оформление экспорта)$/iu,
+  import: /^(?:(?:哈国|哈萨克斯坦|目的地)?进口(?:报关|清关)|import (?:customs clearance|clearance|customs declaration)|импортное (?:таможенное )?оформление|таможенное оформление импорта)$/iu,
+  delivery: /^(?:送货到门|送货上门|到门配送|送到门|门到门(?:配送|送货)|door(?:-to-door)? delivery|delivery to (?:the )?door|доставка до двери)$/iu,
+};
+const serviceChoices = Object.keys(serviceAliases);
 const direct = {weight:'weight', pieces:'pieces', window:'window', rows:'dimensions'};
 const extras = {equipment:['packaging', 'maxWeight', 'lifting'], racks:['longest', 'split'], general:[]};
 
@@ -67,13 +73,32 @@ const translator = lang => {
   return key => translations[key][index];
 };
 
+export function knownServices(data) {
+  if (conflictKeys(data).has('service')) return [];
+  const clauses = (data?.fields?.service || '').split(/[、,，;；。\n+]+/u);
+  const explicit = new Set();
+  for (const clause of clauses) {
+    // A negated, conditional or uncertain clause cannot mark a service as confirmed.
+    if (/不|无需|待定|可能|是否|如果|可选|\b(?:no|not|if|maybe|optional|unsure|depending)\b|(?:^|\s)(?:не|без|если|возможно)(?=\s|$)/iu.test(clause)) continue;
+    const names = clause.split(/以及|并且|和|及|\s+(?:and|и|а также)\s+/iu);
+    for (const name of names) {
+      const value = name.trim().replace(/^(?:请(?:安排)?|需要|要求|(?:need|please arrange|we need)\s+|(?:нужны?|нужно|требуется|требуются)\s+)/iu, '')
+        .replace(/[.!！]+$/u, '').trim();
+      for (const key of serviceChoices) {
+        if (serviceAliases[key].test(value)) explicit.add(key);
+      }
+    }
+  }
+  return [...explicit];
+}
+
 export function planGuide(data, lang) {
   const fields = getFields(data);
   const conflicts = conflictKeys(data);
   const cargo = conflicts.has('cargo') ? '' : fields.cargo;
   const kind = rack.test(cargo) ? 'racks' : equipment.test(cargo) && !spareParts.test(cargo) ? 'equipment' : 'general';
   const missing = ['weight', 'pieces', 'window'].filter(key => !fields[key].trim() && !conflicts.has(key));
-  if (!conflicts.has('service')) missing.push('services');
+  if (!conflicts.has('service') && knownServices(data).length < serviceChoices.length) missing.push('services');
   if (!fields.dimensions.trim() && !conflicts.has('dimensions')) missing.push('rows');
   if (!conflicts.has('notes')) {
     for (const key of extras[kind]) {
@@ -91,7 +116,7 @@ function simplePackageCount(pieces) {
 }
 
 function grossWeight(weight) {
-  const match = weight.trim().match(/^(\d+(?:[.,]\d+)?|[.,]\d+)\s*(kg|kgs|kilograms?|公斤|千克|кг|t|metric tons?|tonnes?|吨|т|тонн[аы]?)$/iu);
+  const match = weight.trim().match(/^(?:(?:整票毛重|总毛重|总重量?|毛重|total(?: gross)? weight|gross weight|общий вес|вес брутто)\s*[:：—]?\s*)?(\d+(?:[.,]\d+)?|[.,]\d+)\s*(kg|kgs|kilograms?|公斤|千克|кг|t|metric tons?|tonnes?|吨|т|тонн[аы]?)$/iu);
   if (!match || !decimal(match[1])) return null;
   const tonnes = !/^(?:kgs?|kilograms?|公斤|千克|кг)$/iu.test(match[2]);
   return {text:match[1], tonnes};
@@ -133,6 +158,7 @@ export function applyGuide(data, values = {}, lang) {
   const original = getFields(data);
   const fields = {...original};
   const errors = {};
+  const conflicts = conflictKeys(data);
   const {missing} = planGuide(data, lang);
   const open = key => missing.includes(key);
   const t = translator(lang);
@@ -161,21 +187,22 @@ export function applyGuide(data, values = {}, lang) {
   }
   if (present(values.window)) {
     if (!isoDate(values.window)) error('window', 'date');
-    else if (isoDate(original.ready) && values.window < original.ready) error('window', 'dateOrder');
+    else if (!conflicts.has('ready') && isoDate(original.ready) && values.window < original.ready) error('window', 'dateOrder');
     else write('window', values.window);
   }
   if (present(values.rows)) {
-    const {value, error:rowError} = formatRows(values.rows, fields.pieces, t);
+    const {value, error:rowError} = formatRows(values.rows, conflicts.has('pieces') ? '' : fields.pieces, t);
     if (rowError) errors.rows = rowError;
     else if (value) write('rows', value);
   }
   if (present(values.services) && (!Array.isArray(values.services) || values.services.length)) {
-    if (!open('services')) error('services', 'changed');
+    if (conflicts.has('service')) error('services', 'changed');
     else if (!Array.isArray(values.services) || !values.services.every(choice => serviceChoices.includes(choice))) error('services', 'choice');
     else {
-      const existing = new Set(original.service.split(/[、,，;；\n]+/u).map(value => value.trim().toLowerCase()));
-      const additions = [...new Set(values.services)].map(t).filter(value => !existing.has(value.toLowerCase()));
-      append('service', additions.join(', '), ', ');
+      const existing = new Set(knownServices(data));
+      const additions = [...new Set(values.services)].filter(choice => !existing.has(choice)).map(t);
+      const divider = lang?.toLowerCase().split('-')[0] === 'zh' ? '、' : ', ';
+      append('service', additions.join(divider), divider);
     }
   }
 
@@ -193,7 +220,7 @@ export function applyGuide(data, values = {}, lang) {
         error(key, 'positive');
         continue;
       }
-      const gross = key === 'maxWeight' && grossWeight(fields.weight);
+      const gross = key === 'maxWeight' && !conflicts.has('weight') && grossWeight(fields.weight);
       if (gross && exceedsGross(value, gross)) {
         error(key, 'heaviest');
         continue;

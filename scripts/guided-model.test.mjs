@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {applyGuide, planGuide} from '../src/freight-ui/guided-model.js';
+import {applyGuide, knownServices, planGuide} from '../src/freight-ui/guided-model.js';
 
 const keys = ['from', 'to', 'cargo', 'weight', 'pieces', 'volume', 'dimensions', 'ready', 'window', 'service', 'notes'];
 const data = (fields = {}, conflicts = []) => ({
@@ -56,7 +56,7 @@ test('preserves explicit weight, decimal dimensions, two sizes and original note
   assert.deepEqual(result.fields, {
     ...enquiry.fields, weight:'1.500 t', pieces:'3 件', window:'2028-02-29',
     dimensions:'120,50 × 60.0 × 40 cm (2 件) / 120 × 80 × 60 cm (1 件)',
-    service:'车运, 上门提货, 进口清关', notes:'不可堆叠\n包装方式 — 木箱\n最重单件 — 750.20 kg\n吊装 — 需要',
+    service:'车运、上门提货、进口清关', notes:'不可堆叠\n包装方式 — 木箱\n最重单件 — 750.20 kg\n吊装 — 需要',
   });
   assert.deepEqual(applyGuide(enquiry, values, 'zh'), result);
 });
@@ -68,6 +68,23 @@ test('adds a packaging type without replacing a known generic package count', ()
   assert.equal(result.fields.pieces, '8 packages');
   assert.equal(result.fields.notes, 'Packaging — Cartons');
   assert.equal(result.fields.service, 'Collection, Door delivery');
+});
+
+test('recognizes only explicit services and preserves the original phrases', () => {
+  for (const [lang, service] of [
+    ['zh', '需要进口报关和送货到门、无需上门提货'],
+    ['en', 'We need import clearance and door-to-door delivery, no pickup'],
+    ['ru', 'Нужно импортное таможенное оформление и доставка до двери, без забора груза'],
+  ]) {
+    const enquiry = data({service});
+    assert.deepEqual(knownServices(enquiry), ['import', 'delivery']);
+    assert.deepEqual(applyGuide(enquiry, {services:['import', 'delivery']}, lang), {fields:enquiry.fields, errors:{}});
+    assert.ok(applyGuide(enquiry, {services:['export']}, lang).fields.service.startsWith(service));
+  }
+  const complete = data({service:'工厂提货、出口报关、进口清关、送货到门'});
+  assert.deepEqual(knownServices(complete), ['pickup', 'export', 'import', 'delivery']);
+  assert.ok(!planGuide(complete, 'zh').missing.includes('services'));
+  assert.deepEqual(knownServices(data({service:'报关，可能需要送货到门'})), []);
 });
 
 test('validates absolute dates, numbers, locales and enum values', () => {
@@ -91,7 +108,7 @@ test('compares precise comparable gross weight without inferring a total', () =>
   const enquiry = data({cargo:'Станок', weight:'1,0011 т'});
   assert.ok(applyGuide(enquiry, {maxWeight:'1001.10000000001'}, 'ru').errors.maxWeight);
   assert.equal(applyGuide(enquiry, {maxWeight:'1001.1000'}, 'ru').fields.notes, 'Самое тяжёлое место — 1001.1000 kg');
-  assert.ok(applyGuide(data({cargo:'机械设备', weight:'5 千克'}), {maxWeight:'5.1'}, 'zh').errors.maxWeight);
+  assert.ok(applyGuide(data({cargo:'机械设备', weight:'总重：5 千克'}), {maxWeight:'5.1'}, 'zh').errors.maxWeight);
   assert.equal(applyGuide(data({cargo:'Machinery'}), {maxWeight:'2'}, 'en').fields.weight, '');
   assert.equal(applyGuide(data({cargo:'Machinery', weight:'8 to 10 tonnes'}), {maxWeight:'8001'}, 'en').fields.weight, '8 to 10 tonnes');
 });
