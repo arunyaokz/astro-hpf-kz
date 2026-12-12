@@ -256,7 +256,13 @@ function review(useAI=false) {
   }
   const voiceFields = voice && voice===parts.voice.transcript ? parts.voice.fields : {};
   const ctx={text,voice,sheet,values,voiceFields,contact,language,back:()=>openFreight('edit',language,contact)};
-  const proceed = ai => {close(); startInquiry(raw,{...ctx,ai});};
+  const proceed = (ai,actions) => {
+    close();
+    startInquiry(raw,{...ctx,ai,onReviewEdit:actions?.edit,back:()=>{
+      ctx.back();
+      actions?.back?.();
+    }});
+  };
   if (useAI) {
     audio.pause();
     assistant.open(ctx,proceed);

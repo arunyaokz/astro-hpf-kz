@@ -1,5 +1,8 @@
 import './assistant.css';
+import './guided-view.css';
 import {say, labels} from './copy.js';
+import {planGuide} from './guided-model.js';
+import {mountGuide} from './guided-view.js';
 
 const names={
   from:labels.from,to:labels.to,cargo:labels.cargo,weight:labels.weight,pieces:labels.pieces,
@@ -18,6 +21,11 @@ const required = {
 const editLabel=say('修改原始信息','Edit request','К исходным данным');
 const manualLabel=say('手动核对','Review manually','Проверить вручную');
 const retryLabel=say('重试','Try again','Повторить');
+const guideLabels={
+  equipment:say('补充设备信息','Add equipment details','Уточнить данные об оборудовании'),
+  racks:say('补充货架信息','Add racking details','Уточнить данные о стеллажах'),
+  general:say('补充货物信息','Add shipment details','Дополнить данные о грузе'),
+};
 const genericFailure=say('AI 暂时无法整理，原内容已保留。可重试或手动核对。','AI is unavailable. Your text is still here. Try again or review it manually.','ИИ пока недоступен. Введённый текст сохранён. Повторите попытку или проверьте данные вручную.');
 const conflictLabel=key=>say(names[key]+'有不同说法，请确认采用哪一个。','We found different values for '+names[key].toLowerCase()+'. Which should we use?',names[key]+' — данные расходятся. Какой вариант верный?');
 const validKey=k=>Object.hasOwn(names,k);
@@ -72,7 +80,7 @@ export function createAssistant(editor) {
   const initialLabel=primary.firstChild.textContent;
   const resumeLabel=say('继续 AI 询价','Resume AI enquiry','Продолжить с ИИ');
   const progress=say('正在整理运输信息…','Preparing your enquiry…','Разбираем данные о грузе…');
-  let draft,proceed,request;
+  let draft,proceed,request,revision=0;
   function hide() {
     request?.abort();
     request=null;
@@ -96,9 +104,7 @@ export function createAssistant(editor) {
     proceed=done;
     const source={lang,text,voice,sheet};
     const same=draft && JSON.stringify(source)===JSON.stringify(draft.source);
-    original.hidden=true;
-    panel.hidden=false;
-    editor.setAttribute('aria-labelledby','intakeHeading');
+    show();
     // Editing the original input must not silently attach a previous shipment's answers.
     if(!same && draft && (draft.turns.length || draft.answer)) {
       begin(say('原始信息已修改','Your request changed','Исходные данные изменились'));
@@ -113,6 +119,11 @@ export function createAssistant(editor) {
     if(!same) start(source,[]);
     else if(draft.data) render();
     else run(draft.turns);
+  }
+  function show(){
+    original.hidden=true;
+    panel.hidden=false;
+    editor.setAttribute('aria-labelledby','intakeHeading');
   }
   function start(source,turns) {
     draft={source,turns,skipped:new Set(),answer:'',data:null};
@@ -134,15 +145,31 @@ export function createAssistant(editor) {
     if(expanded && draft.answer) details.append(node('p',say('尚未提交','Not sent','Не отправлено')+' — '+draft.answer));
     panel.append(details);
   }
-  function review() {
+  function review(returnToGuide=false) {
     if(!draft.data) return proceed();
-    const data=draft.data;
-    // The review editor can mutate its own copy. Keep unresolved values blank.
-    proceed({...structuredClone(data),turns:structuredClone(draft.turns)});
+    const current=draft;
+    const fields=current.guideFields || current.data.fields;
+    const result=structuredClone({
+      ...current.data,fields,turns:current.turns,revision,
+      edits:current.reviewEdits,alternatives:current.reviewAlternatives,
+    });
+    proceed(result,{
+      back:returnToGuide ? ()=>{
+        if(current!==draft) return;
+        show();
+        renderGuide();
+      } : undefined,
+      edit:(key,value)=>{
+        if(value===fields[key]) {
+          delete current.reviewEdits[key];
+          delete current.reviewAlternatives[key];
+        } else current.reviewEdits[key]=value;
+      },
+    });
   }
   function controls() {
     const row=node('div',undefined,'fe-row ai-footer');
-    row.append(action('back',editLabel,back,'fe-link'),action('review',draft.data?say('核对询价单','Review enquiry','К заявке'):manualLabel,review,draft.data?'':'fe-link'));
+    row.append(action('back',editLabel,back,'fe-link'),action('review',draft.data?say('核对询价单','Review enquiry','К заявке'):manualLabel,()=>review(),draft.data?'':'fe-link'));
     panel.append(row);
   }
   function failure(message,turns){
@@ -183,6 +210,12 @@ export function createAssistant(editor) {
       draft.data=result;
       draft.turns=turns;
       draft.answer='';
+      // Reanalysis may change the goods or establish a previously unknown value.
+      draft.guideValues={};
+      draft.guideFields=null;
+      draft.reviewEdits={};
+      draft.reviewAlternatives={};
+      revision++;
       render();
     } catch {
       if(request===job) failure(job.signal.aborted?say('整理超时。内容已保留，请重试或手动核对。','Timed out. Try again or review manually.','Время ожидания истекло. Повторите попытку или проверьте вручную.'):genericFailure,turns);
@@ -191,11 +224,7 @@ export function createAssistant(editor) {
       if(request===job) request=null;
     }
   }
-  function render() {
-    const data=draft.data;
-    const limit=draft.turns.length>=10;
-    const q=limit?null:questionFor(data,draft.skipped,draft.turns);
-    begin(q?say('再确认一个细节','One more detail','Уточним детали'):say('核对运输信息','Check your shipment','Проверьте данные'));
+  function showFacts(data) {
     const facts=node('dl',undefined,'ai-facts');
     for(const key of keys){
       const value=data.fields[key];
@@ -204,6 +233,47 @@ export function createAssistant(editor) {
       facts.append(node('dt',names[key]),node('dd',unresolved?say('待确认','To confirm','Уточнить'):value,unresolved?'ai-conflict':''));
     }
     if(facts.childElementCount) panel.append(facts);
+  }
+  function renderGuide() {
+    const {data,source,guideValues}=draft;
+    const plan=planGuide(data,source.lang);
+    begin(guideLabels[plan.kind]);
+    showFacts(data);
+    const container=node('div');
+    panel.append(container);
+    mountGuide(container,{
+      data,lang:source.lang,values:guideValues,
+      onApply:fields=>{
+        if(!container.isConnected) return;
+        const previous=draft.guideFields || data.fields;
+        // When both editors change the same field, keep the customer's review
+        // edit and let them explicitly choose the newly generated value.
+        for(const key of keys) {
+          if(fields[key]===previous[key] || !Object.hasOwn(draft.reviewEdits,key)) continue;
+          if(fields[key] && draft.reviewEdits[key]!==fields[key]) draft.reviewAlternatives[key]=fields[key];
+          else delete draft.reviewAlternatives[key];
+        }
+        draft.guideFields=fields;
+        review(true);
+      },
+      onCancel:()=>render(true),
+    });
+  }
+  function render(focusGuide=false) {
+    const data=draft.data;
+    const limit=draft.turns.length>=10;
+    const q=limit?null:questionFor(data,draft.skipped,draft.turns);
+    const plan=planGuide(data,draft.source.lang);
+    const canGuide=plan.missing.length && !data.conflicts.some(c=>c.key===q?.key);
+    begin(q?say('再确认一个细节','One more detail','Уточним детали'):say('核对运输信息','Check your shipment','Проверьте данные'));
+    showFacts(data);
+    if(canGuide) {
+      const guide=action('guide',guideLabels[plan.kind],renderGuide,'fe-primary');
+      const row=node('div',undefined,'fe-row fe-actions ai-guide');
+      row.append(guide);
+      panel.append(row);
+      if(focusGuide===true) guide.focus({preventScroll:true});
+    }
     history();
     if(!limit) {
       const label=node('label',q?.text || say('还要补充或更正什么？','Anything to add or correct?','Что добавить или исправить?'));
@@ -216,7 +286,7 @@ export function createAssistant(editor) {
       const send=action('send',say('提交给 AI 整理','Update with AI','Уточнить с ИИ'),()=>{
         const value=answer.value.trim();
         if(value) run([...draft.turns,{key:q?.key||'general',answer:value}]);
-      },'fe-primary');
+      },canGuide?'':'fe-primary');
       const sync=()=>{draft.answer=answer.value;send.disabled=!answer.value.trim();};
       answer.addEventListener('input',sync);
       sync();

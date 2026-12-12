@@ -132,12 +132,13 @@ function saveJson() {
 function aiReview() {
   const instructions = say('请核对 AI 整理的内容。不确定的项目可留空。','Check the AI draft. Leave anything you’re unsure about blank.','Проверьте данные, которые собрал ИИ. Если чего-то не знаете, оставьте поле пустым.');
   const conflictHint=say('说法不一致，请选一项或直接修改。','These values differ. Choose one or type a correction.','Данные расходятся. Выберите вариант или укажите верное значение.');
+  const guidedHint=say('已保留您手改的内容，也可选择下方的表单结果。','Your edit is still in the field. Select the value below to use the latest form details.','В поле сохранена ваша правка. Чтобы взять новые данные из формы, выберите вариант ниже.');
   const fields=aiKeys.map(k=>{
     const id='inq-'+k;
     const options=state.choices[k];
     const controls='id="'+id+'" name="'+k+'" maxlength="'+aiLimit(k)+'" autocomplete="off" placeholder="'+pending+'"'+(options?' aria-describedby="'+id+'-hint"':'');
     const field=k==='notes'?'<textarea '+controls+' rows="2">'+esc(state[k])+'</textarea>':'<input '+controls+' value="'+esc(state[k])+'">';
-    const choices=options?'<div class="inq-diff"><p id="'+id+'-hint">'+conflictHint+'</p>'+options.map((s,i)=>
+    const choices=options?'<div class="inq-diff"><p id="'+id+'-hint">'+(context.ai.alternatives?.[k]?guidedHint:conflictHint)+'</p>'+options.map((s,i)=>
       '<button type="button" data-act="choose" data-key="'+k+'" data-index="'+i+'" aria-pressed="'+(s===state[k])+'">'+esc(s)+'</button>').join('')+'</div>':'';
     return '<div class="inq-field'+(k==='notes'||options?' inq-wide':'')+'"><label for="'+id+'">'+aiLabels[k]+'</label>'+field+choices+'</div>';
   }).join('');
@@ -229,6 +230,7 @@ dlg.addEventListener('input',e=>{
   if(context.ai) {
     if(!aiKeys.includes(name)) return;
     state[name]=fieldText(name,value);
+    context.onReviewEdit?.(name,state[name]);
     for(const choice of e.target.parentElement.querySelectorAll('[data-act=choose]')) {
       choice.setAttribute('aria-pressed',String(state[name]===choice.textContent));
     }
@@ -277,14 +279,16 @@ export function startInquiry(raw,ctx) {
   context=ctx;
   if(ctx.ai) {
     // A fresh answer can change the result even when the original description did not change.
-    const signature=JSON.stringify([raw,ctx.ai.fields,ctx.ai.conflicts,ctx.ai.turns]);
+    const signature=JSON.stringify([raw,ctx.ai.revision,ctx.ai.fields,ctx.ai.conflicts,ctx.ai.edits,ctx.ai.alternatives,ctx.ai.turns]);
     if(state?.signature!==signature) {
       state={signature,choices:{}};
       for(const k of aiKeys) {
         const conflict=ctx.ai.conflicts?.find(c=>c.key===k);
-        state[k]=conflict?'':fieldText(k,ctx.ai.fields?.[k]);
+        state[k]=fieldText(k,ctx.ai.edits?.[k] ?? (conflict?'':ctx.ai.fields?.[k]));
         if(conflict) {
           state.choices[k]=[...new Set((conflict.values||[]).map(value=>fieldText(k,value)).filter(Boolean))];
+        } else if(ctx.ai.alternatives?.[k]) {
+          state.choices[k]=[fieldText(k,ctx.ai.alternatives[k])];
         }
       }
     }
