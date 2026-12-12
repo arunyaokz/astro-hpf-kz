@@ -171,9 +171,8 @@
 }
 
 #freightAssistant .guide-spec summary {
-  min-height: 42px;
-  width: fit-content;
-  padding: 10px 3px;
+  min-height: 44px;
+  padding: 11px 3px;
   color: var(--guide-blue);
   cursor: pointer;
 }
