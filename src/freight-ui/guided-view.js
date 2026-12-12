@@ -1,4 +1,4 @@
-import { applyGuide, planGuide } from './guided-model.js';
+import { applyGuide, knownServices, planGuide } from './guided-model.js';
 
 const actionCopy = {
   hint: ['不确定的项目可留空。', 'Leave any details you’re unsure about blank.', 'Если чего-то не знаете, оставьте поле пустым.'],
@@ -60,8 +60,9 @@ function element(tag, className, text) {
 }
 
 export function mountGuide(container, { data, lang, values, onApply, onCancel }) {
-  const { kind, missing } = planGuide(data, lang);
-  const language = lang === 'zh' ? 0 : lang === 'ru' ? 2 : 1;
+  const { missing } = planGuide(data, lang);
+  const locale = lang?.toLowerCase().split('-')[0];
+  const language = locale === 'zh' ? 0 : locale === 'ru' ? 2 : 1;
   const tr = translations => translations[language];
   const shown = new Set(missing);
   const guide = element('div', 'freight-guide');
@@ -195,9 +196,10 @@ export function mountGuide(container, { data, lang, values, onApply, onCancel })
     const details = element('details', 'guide-spec');
     const rows = Array.isArray(values.rows) && values.rows.length ? values.rows : [{}];
     const summary = element('summary', 'guide-label', tr(actionCopy.rowTitle));
+    summary.dataset.guide = 'dimensions';
     const list = element('div', 'guide-spec-list');
     const add = button('add', tr(actionCopy.add), 'guide-add');
-    details.open = kind !== 'general' || rows.some(row => Object.values(row).some(Boolean));
+    details.open = rows.some(row => Object.values(row).some(Boolean));
     details.append(summary, element('p', 'guide-spec-hint', tr(actionCopy.rowHint)), list, add);
 
     function renderRows() {
@@ -247,12 +249,12 @@ export function mountGuide(container, { data, lang, values, onApply, onCancel })
     guide.append(details);
   }
 
-  function addField(key, create, wide = false) {
+  function addField(key, create, target = fields) {
     if (!shown.has(key)) return;
-    const block = element('div', wide ? 'guide-wide' : 'guide-block');
+    const block = element('div', 'guide-block');
     block.append(create());
     attachError(key, block);
-    fields.append(block);
+    target.append(block);
   }
 
   guide.append(element('p', 'guide-hint', tr(actionCopy.hint)), fields);
@@ -263,9 +265,16 @@ export function mountGuide(container, { data, lang, values, onApply, onCancel })
   addField('longest', () => inputField('longest', { unit: 'cm' }).field);
   addField('lifting', () => yesNo('lifting'));
   addField('split', () => yesNo('split'));
-  addField('packaging', () => choices('packaging', packagingCopy), true);
-  addField('services', () => choices('services', serviceCopy, true), true);
   if (shown.has('rows')) specifications();
+
+  const options = element('div', 'guide-additional');
+  addField('packaging', () => choices('packaging', packagingCopy), options);
+  addField('services', () => {
+    const known = new Set(knownServices(data));
+    const remaining = Object.fromEntries(Object.entries(serviceCopy).filter(([key]) => !known.has(key)));
+    return choices('services', remaining, true);
+  }, options);
+  if (options.childElementCount) guide.append(options);
 
   const footer = element('div', 'fe-row fe-actions guide-footer');
   const cancel = button('cancel', tr(actionCopy.cancel), 'fe-link');

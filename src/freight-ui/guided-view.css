@@ -19,8 +19,10 @@
   gap: 10px 14px;
 }
 
-#freightAssistant .guide-wide {
-  grid-column: 1 / -1;
+#freightAssistant .guide-additional {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 #freightAssistant .guide-block,
@@ -223,9 +225,21 @@
   white-space: normal;
 }
 
+#freightEditor:has(.freight-guide) {
+  --guide-side: 34px;
+  --guide-bottom: 24px;
+  scroll-padding-bottom: 72px;
+}
+
 #freightAssistant .freight-guide .guide-footer {
-  margin-top: 15px;
+  position: sticky;
+  z-index: 2;
+  bottom: calc(-1 * var(--guide-bottom));
+  padding: 7px var(--guide-side) 9px;
+  margin: 15px calc(-1 * var(--guide-side)) calc(-1 * var(--guide-bottom));
   gap: 8px;
+  background: #fff;
+  box-shadow: 0 -5px 14px #10284512;
 }
 
 #freightEditor .freight-guide .guide-footer button {
@@ -268,6 +282,13 @@
   z-index: 1;
   outline: 3px solid #a8c9f8;
   outline-offset: 2px;
+}
+
+@media (max-width: 570px) {
+  #freightEditor:has(.freight-guide) {
+    --guide-side: 18px;
+    --guide-bottom: 18px;
+  }
 }
 
 @media (max-width: 440px) {
