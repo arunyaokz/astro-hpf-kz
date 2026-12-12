@@ -59,6 +59,20 @@ try {
  assert.match((await run('photo.png',image,'en')).text,/12500/);
  assert.match((await run('scan.pdf',await pdf(),'zh')).text,/12500/);
  assert.match((await run('photo.png',image,'ru')).text,/12500/);
+ for(const [lang,type,labels] of [
+   ['zh','jpeg',['起运地：苏州','目的地：阿拉木图','品名：机械设备','总毛重：15000 kg','件数：8件']],
+   ['ru','webp',['Откуда: Сучжоу','Куда: Алматы','Наименование: Станок','Вес брутто: 15000 кг','Мест: 8']],
+ ]) {
+   const photo=await page.evaluate(([lines,format])=>{
+     const cv=document.createElement('canvas');cv.width=900;cv.height=450;
+     const pen=cv.getContext('2d');pen.fillStyle='#fff';pen.fillRect(0,0,cv.width,cv.height);
+     pen.fillStyle='#111';pen.font='48px Arial, "PingFang SC", sans-serif';
+     lines.forEach((line,i)=>pen.fillText(line,30,68+83*i));
+     return cv.toDataURL('image/'+format,0.95).split(',')[1];
+   },[labels,type]);
+   const result=await run('multilingual.'+type,photo,lang);
+   assert.match(result.text,/15000/);
+ }
  const checks=await page.evaluate(async()=>{
    const calls=[['test.xls','x','ru'],['empty.txt','','en'],['large.csv',new Uint8Array(10*1024*1024+1),'zh'],['bad.pdf','invalid','en']];
    return Promise.all(calls.map(async ([name,body,lang])=>{
