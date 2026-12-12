@@ -6,7 +6,7 @@ import {build} from 'esbuild';
 
 const {chromium}=await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const {outputFiles}=await build({
-  entryPoints:{home:'src/freight-ui/entry.ts',contact:'src/farsail-inquiry-form.ts'},
+  entryPoints:{home:'src/freight-ui/entry.ts',site:'src/styles/site.css',contact:'src/farsail-inquiry-form.ts'},
   bundle:true,format:'esm',outdir:'virtual',write:false,splitting:true,
 });
 const files=new Map(outputFiles.map(file=>['/'+file.path.split('/').pop(),file.text]));
@@ -61,7 +61,8 @@ async function setup(browser,lang,width) {
       '<link rel="stylesheet" href="/home.css"><script type="module" src="/home.js"></script>' :
       pathname==='/about/' ? contactForm+'<script type="module" src="/contact.js"></script>' : '';
     if(content) return route.fulfill({contentType:'text/html;charset=utf-8',body:
-      '<!doctype html><html lang="'+lang+'"><meta name="viewport" content="width=device-width,initial-scale=1"><body>'+content+'</body></html>'});
+      '<!doctype html><html lang="'+lang+'"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+      '<link rel="stylesheet" href="/site.css"><body>'+content+'</body></html>'});
     return route.abort();
   });
   await page.addInitScript(()=>{
@@ -82,7 +83,11 @@ async function setup(browser,lang,width) {
 }
 
 async function noOverflow(dialog){
-  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().width<=innerWidth));
+  const sizes=await dialog.evaluate(el=>({
+    scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,
+    width:el.getBoundingClientRect().width,viewport:innerWidth,
+  }));
+  assert.ok(sizes.scrollWidth<=sizes.clientWidth+1 && sizes.width<=sizes.viewport,JSON.stringify(sizes));
 }
 async function readDownload(page,button) {
   const download=page.waitForEvent('download');
@@ -113,9 +118,11 @@ async function equipment({page,calls,entry,ai,assistant,guide,control,reviewKey,
   assert.match(await assistant.locator('[role=alert]').innerText(),/不能超过整票毛重/);
   await control('maxWeight').fill('1250.5');
   await control('pieces').fill('3');
-  await control('packaging').locator('..').filter({hasText:'木箱'}).click();
-  await control('lifting').locator('..').getByText('需要',{exact:true}).click();
-  await control('services').locator('..').getByText('上门提货',{exact:true}).click();
+  await assistant.locator('[name=packaging][value=wood]').check();
+  await control('lifting').selectOption('yes');
+  await assistant.locator('[name=services][value=pickup]').check();
+  const specs=assistant.locator('details');
+  if(!(await specs.evaluate(el=>el.open))) await specs.locator('summary').click();
   await guide('add').click();
   await guide('add').click();
   await guide('remove').last().click();
@@ -180,7 +187,7 @@ async function racks({page,calls,entry,ai,guide,control,reviewKey,reviewAction,s
   assert.equal(await control('lifting').count(),0);
   assert.equal(await control('maxWeight').count(),0);
   await control('longest').fill('275');
-  await control('split').locator('..').getByText('Needed',{exact:true}).click();
+  await control('split').selectOption('yes');
   await guide('apply').click();
   assert.equal(await reviewKey('weight').inputValue(),'');
   assert.match(await reviewKey('notes').inputValue(),/Longest packed bundle — 275 cm/);
