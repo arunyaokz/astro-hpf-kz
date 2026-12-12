@@ -17,6 +17,24 @@ const cms = await loadCorporatePage('home',lang);
 if (!cms) return Astro.rewrite('/404');
 const page=cms.page;
 const {heroLead,methodLabel,servicesLabel,routeLabel,visualNote}=cms;
+// Keep CMS edits authoritative. Only compact the previously published introductory copy.
+const freightCopy = {
+  zh: {
+    original:"从中国发货，到哈萨克斯坦，或经里海运往欧洲。阿拉木图团队根据您的货物和交期，核对路线、单证与交付安排。",
+    lines:["从中国发往哈萨克斯坦或欧洲，","阿拉木图团队帮您核对路线与单证。"],
+    group:"其他询价方式", file:"上传装箱单", voice:"语音描述",
+  },
+  en: {
+    original:"Shipping from China to Kazakhstan or across the Caspian to Europe? Our Almaty team reviews the route, documents and delivery arrangements against your cargo requirements and delivery window.",
+    lines:["Shipping from China to Kazakhstan or Europe? Our Almaty team can check the route and paperwork for your cargo."],
+    group:"Start a freight enquiry", file:"Add packing list", voice:"Voice note",
+  },
+  ru: {
+    original:"Доставляете груз из Китая в Казахстан или через Каспий в Европу? Наша команда в Алматы уточнит маршрут, проверит документы и согласует условия доставки с учётом груза и ваших сроков.",
+    lines:["Везёте груз из Китая в Казахстан или Европу? Команда в Алматы подберёт маршрут и проверит документы."],
+    group:"Запрос на перевозку", file:"Упаковочный лист", voice:"Голосом",
+  },
+}[lang];
 const signalLabels=cms.signals.map(x=>x.label);
 const {localized}=await loadSiteSettings(lang);
 const carouselLabels = {
@@ -50,10 +68,15 @@ const heroPortraitMedia = "(max-width: 700px) and (max-aspect-ratio: 9/16)";
     <div class="shell hero-content">
       <p class="hero-badge"><span></span>{page.eyebrow}</p>
       <h1>{lang === "zh" ? page.title.split("\n").map(line=><span>{line}</span>) : page.title}</h1>
-      <p class="hero-lead">{heroLead}</p>
+      <p class="hero-lead">{heroLead === freightCopy.original ? freightCopy.lines.map(line => <span>{line}</span>) : heroLead}</p>
       <div class="hero-actions">
-        <a class="hero-primary" href={pagePath(lang, "contact")}>{page.primary}<span aria-hidden="true">↗</span></a>
+        <a class="hero-primary" data-freight="text" href={pagePath(lang, "contact")}>{page.primary}<span aria-hidden="true">↗</span></a>
         <a class="hero-secondary" href={pagePath(lang, "routes")}>{page.secondary}</a>
+      </div>
+      <div class="quick-freight" role="group" data-freight-options hidden data-lang={lang} aria-label={freightCopy.group}>
+        <button type="button" data-freight="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.8H6.5a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.3L14 2.8ZM14 3v5.4h5.4M12 18v-6m-3 3 3-3 3 3"/></svg>{freightCopy.file}</button>
+        <span aria-hidden="true"></span>
+        <button type="button" data-freight="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 10a7 7 0 0 0 14 0m-7 7v5m-3.5 0h7"/></svg>{freightCopy.voice}</button>
       </div>
     </div>
     {!cms.heroImage && <div class="hero-carousel-controls" data-hero-controls data-pause={carouselLabels.pause} data-play={carouselLabels.play} aria-label={carouselLabels.label} hidden>
@@ -183,6 +206,7 @@ const heroPortraitMedia = "(max-width: 700px) and (max-aspect-ratio: 9/16)";
 </article>
 
 <script>
+  import "../freight-ui/entry";
   const hero = document.querySelector<HTMLElement>('[data-home-hero]');
   if (hero) {
     const controls = hero.querySelector<HTMLElement>('[data-hero-controls]');
@@ -475,6 +499,37 @@ const heroPortraitMedia = "(max-width: 700px) and (max-aspect-ratio: 9/16)";
     .home-hero:has(.hero-slide) .hero-lead { margin-block-start: 1.1rem; }
     .home-hero:has(.hero-slide) .hero-actions { margin-block-start: 1.25rem; gap: .65rem; }
   }
+.quick-freight[hidden]{display:none}
+.quick-freight{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:14px;border-radius:99px;background:rgba(7,4,26,.34);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px #ffffff2e}
+.quick-freight button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;min-height:44px;padding:0 18px;border:0;border-radius:99px;color:inherit;background:transparent;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;transition:background .18s,transform .18s}
+.quick-freight button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.quick-freight button:active{transform:scale(.97)}
+.quick-freight span{width:1px;height:15px;background:#ffffff73}
+.quick-freight svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.quick-freight button:hover{background:#ffffff24}}
+@media(max-width:44rem){
+  .quick-freight{margin-top:10px;gap:2px}
+  .quick-freight button{padding:0 15px;font-size:13px;gap:6px}
+}
+@media(max-height:760px) and (max-width:44rem){
+  .home-hero:has(.hero-slide) .hero-content.shell{padding-block:calc(var(--header-height) + 20px) 140px;translate:none}
+}
+@media(max-height:800px) and (min-width:44.01rem){
+  .home-hero .hero-content.shell{padding-block:calc(var(--header-height) + 20px) 92px}
+  .home-hero .hero-content h1{margin-block-start:25px}
+  .home-hero .hero-lead{margin-block-start:22px}
+  .home-hero .hero-actions{margin-block-start:26px}
+}
+.home-hero .hero-lead{text-shadow:0 1px 5px #08162f63}
+:global(html[lang=zh-CN]) .home-hero .hero-lead span{display:inline-block}
+@media(max-width:44rem){.home-hero .hero-lead span{display:block}}
+
+@media(max-width:390px){
+  .quick-freight button{padding-inline:10px;gap:5px}
+}
+@media(max-width:345px){
+  .quick-freight button{font-size:12px;padding-inline:9px}
+}
 </style>
 
 <script src="/green-index.js" is:inline defer></script>

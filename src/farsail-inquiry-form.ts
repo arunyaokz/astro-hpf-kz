@@ -1,3 +1,4 @@
+import { takeDraft } from './freight-ui/handoff';
 const messages = {
   zh: {sending:'正在提交…', success:'询价已收到，我们会与您联系。', failure:'提交未成功，请使用邮件方式发送；若刚才网络中断，可能会产生重复询价。', email:'打开邮件发送'},
   en: {sending:'Sending…', success:'Your enquiry has been received. We will contact you.', failure:'Submission failed. Please send by email. A network interruption may result in a duplicate enquiry.', email:'Send by email'},
@@ -14,6 +15,15 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry-for
   const product = params.get('product')?.trim().slice(0, 200);
   const sourceRef = params.get('from')?.trim().slice(0, 160) || document.referrer.slice(0, 160);
   if (product && cargo && !cargo.value) cargo.value = product;
+  const draft = !product && location.hash === '#contact' && takeDraft(lang);
+  if (draft) {
+    for (const [key, value] of Object.entries(draft)) {
+      if (!['origin', 'destination', 'cargo', 'message'].includes(key)) continue;
+      const target = form.elements.namedItem(key);
+      if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) target.value = value;
+    }
+    requestAnimationFrame(() => form.scrollIntoView({block:'start'}));
+  }
   form.addEventListener('input', () => { requestId = crypto.randomUUID(); });
   form.addEventListener('submit', async event => {
     event.preventDefault();

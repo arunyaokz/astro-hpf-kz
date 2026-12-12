@@ -1,0 +1,86 @@
+dialog.inq{--ink:#102845;--blue:#16387e;--gap:34px;width:min(606px, calc(100vw - 32px));max-width:none;max-height:91vh;max-height:91dvh;color:var(--ink);background:#fff;border:0;padding:0;margin:auto;border-radius:22px;box-shadow:0 24px 100px #061e4b38;overflow:auto;overscroll-behavior:contain;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-align:left}
+.inq::backdrop{background:#0a1f3b75;backdrop-filter:blur(7px)}
+.inq *{box-sizing:border-box}
+.inq :is(h2,p,ol){margin:0;padding:0}
+.inq header,.inq footer{position:static;width:100%;height:auto;min-height:0;color:inherit;background:#fff;padding:0 var(--gap);margin:0;border:0}
+.inq header,.inq header>div,.inq .inq-acts,.inq button,.inq-progress,.inq-progress span,.inq-route strong{display:flex;align-items:center}
+.inq header{justify-content:space-between;padding-top:20px}
+.inq header>div{gap:12px;font-size:14px;color:#556a83}
+.inq header>div>span{font:800 23px/1 Arial;letter-spacing:-1px;color:var(--blue)}
+.inq .inq-dot{color:#d71920}
+.inq .inq-body{position:static;margin:0;padding:0 var(--gap);background:white;min-height:0;height:auto;text-align:left;color:inherit}
+.inq .inq-progress{justify-content:space-between;color:#68788b;font-size:13px;margin:20px 0 25px}
+.inq-progress b{display:grid;place-items:center;font:600 12px/1 Arial;width:22px;height:22px;border-radius:50%;background:#edf1f6;margin-right:7px}
+.inq-progress i{flex:1;height:1px;background:#dce4ee;margin:0 14px}
+.inq-progress [aria-current]{color:var(--blue);font-weight:600}
+.inq-progress [aria-current] b{background:var(--blue);color:white}
+.inq h2{font-size:26px;font-weight:650;line-height:1.4;letter-spacing:-.025em;outline:0;margin-bottom:15px;color:var(--ink)}
+.inq .inq-raw,.inq-route{background:#f1f6fc;border-radius:12px;padding:15px 18px;font-size:14px;color:#3e5670;overflow-wrap:anywhere;white-space:pre-wrap}
+.inq .inq-raw{max-height:110px;overflow:auto}
+.inq-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.inq label{min-width:0;display:block;font-size:14px;font-weight:550}
+.inq small{font-size:12px;color:#68788b;white-space:nowrap;margin-left:7px;font-weight:400}
+.inq :is(input,textarea){display:block;width:100%;min-width:0;background:#fff;border-radius:10px;border:1px solid #d4deea;font-family:inherit;font-weight:400;font-size:15px;line-height:1.6;color:var(--ink);padding:10px 13px;margin:6px 0 0}
+.inq textarea{resize:vertical;min-height:150px;padding:14px 16px;font-size:14px;line-height:1.75}
+.inq :is(input,textarea)::placeholder{color:#8290a4}
+.inq :is(input,textarea,button):focus-visible{outline:3px solid #bdd5fa;outline-offset:2px}
+.inq .inq-route strong{gap:10px;font-size:18px;line-height:1.4;color:var(--blue);margin-bottom:6px;flex-wrap:wrap}
+.inq .inq-route svg{flex-shrink:0}
+.inq ol{list-style:none;counter-reset:inqstep}
+.inq li{padding:16px 0 0 33px;position:relative;font-size:15px}
+.inq li:before{counter-increment:inqstep;content:counter(inqstep,decimal-leading-zero);position:absolute;left:0;top:19px;font:600 13px/1.3 Arial;color:#426bac}
+.inq li p,.inq .inq-sub,.inq .inq-disclaim{font-size:14px;color:#52667d;line-height:1.65;margin-top:4px}
+.inq .inq-disclaim{margin-top:17px;font-size:13px}
+.inq .inq-sub{margin-bottom:12px}
+.inq footer{padding-top:25px;padding-bottom:18px}
+.inq .inq-acts{gap:12px;justify-content:flex-end}
+.inq button{font:inherit;font-size:14px;cursor:pointer;color:var(--blue);padding:0 17px;gap:8px;border:1px solid #d4deea;background:white;height:45px;justify-content:center;font-weight:550;border-radius:10px;white-space:nowrap;transition:background .17s ease}
+.inq button:hover{background:#f3f6fa}
+.inq header button{border:0;color:#344d67;background:#f5f7fa;border-radius:50%;width:36px;height:36px;padding:0}
+.inq .inq-acts button:first-child{padding:0 3px;border:0;color:#52667d;margin-right:auto}
+.inq .inq-primary{background:var(--blue);color:white;border:0}
+.inq .inq-primary:hover{background:#224e9e}
+.inq [role=status]{font-size:12px;color:#68788b;text-align:center;margin-top:16px}
+.inq .inq-notice{font-weight:600;color:var(--blue)}
+.inq .inq-clip{position:fixed;top:0;left:0;opacity:0;pointer-events:none}
+@media(max-width:570px){
+dialog.inq{--gap:19px;border-radius:18px;width:calc(100vw - 20px);max-height:95dvh}
+.inq header{padding-top:14px}
+.inq h2{font-size:22px}
+.inq .inq-progress{margin:14px 0 18px;font-size:12px}
+.inq-progress i{margin:0 5px}
+.inq-progress b{width:18px;height:18px;font-size:11px;margin-right:4px}
+.inq-fields{gap:12px;margin:16px 0}
+.inq :is(input,textarea){font-size:16px;padding:9px 10px}
+.inq .inq-raw,.inq .inq-route{padding:12px}
+.inq footer{padding-top:20px;padding-bottom:13px}
+.inq .inq-acts{gap:6px;flex-wrap:wrap}
+.inq button{font-size:13px;padding:0 10px;gap:4px}
+.inq .inq-acts button:first-child{padding:0}
+.inq [role=status]{font-size:11px}
+}
+@media(max-width:360px){.inq .inq-acts button svg{display:none}dialog.inq{--gap:13px}.inq button{font-size:12px;padding:0 8px}}
+dialog.inq{position:fixed;inset:0;height:fit-content}
+dialog.inq .inq-acts button{border-radius:999px}
+dialog.inq .inq-acts button:first-child{font-weight:500}
+dialog.inq .inq-body :is(h2,label,strong){color:#102845}
+dialog.inq .inq-body .inq-route strong{color:#16387e}
+dialog.inq .inq-fields label:last-child:nth-child(odd){grid-column:1/-1}
+dialog.inq .inq-raw{white-space:pre-wrap}
+dialog.inq :is(textarea,input,button){line-height:1.55;letter-spacing:normal}
+dialog.inq :is(ol,li){list-style:none;display:block}
+dialog.inq header>div>span{font:800 23px/1 Arial}
+dialog.inq .inq-acts{flex-wrap:wrap}
+dialog.inq .inq-acts button{white-space:normal;max-width:100%;min-height:44px;height:auto;padding-block:6px}
+dialog.inq .inq-progress span{min-width:0;line-height:1.35}
+dialog.inq .inq-progress b{flex-shrink:0}
+dialog.inq .inq-progress i{min-width:3px}
+dialog.inq :is(button svg,.inq-route svg){flex-shrink:0}
+dialog.inq .inq-raw{overflow:auto}
+dialog.inq [role=status] a{text-decoration:underline}
+@media(max-width:570px){
+  dialog.inq .inq-fields{display:block}
+  dialog.inq .inq-fields label{margin-bottom:10px}
+  dialog.inq :is(input,textarea){font-size:16px}
+  dialog.inq .inq-acts button.inq-primary{flex-grow:1}
+}

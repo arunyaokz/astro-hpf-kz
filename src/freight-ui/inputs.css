@@ -1,0 +1,61 @@
+#freightEditor,dialog.inq{color-scheme:light;letter-spacing:normal;text-transform:none;-webkit-text-fill-color:currentColor;text-shadow:none;background-color:white}
+#freightEditor *,dialog.inq *{box-sizing:border-box;letter-spacing:normal;line-height:inherit;font-family:inherit;text-shadow:none}
+#freightEditor[hidden],#freightEditor [hidden],dialog.inq [hidden],#freightEditor:not([open]),dialog.inq:not([open]){display:none!important}
+#freightEditor{margin:auto;position:fixed;inset:0;border:none;border-radius:25px;max-width:none;max-height:92vh;max-height:92dvh;padding:24px 34px;width:min(594px,calc(100vw - 36px));height:fit-content;overflow:auto;overscroll-behavior:contain;background:white;color:#102845;box-shadow:0 22px 90px #061e4b45;font:400 15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-align:left}
+#freightEditor.fe-drag{outline:4px solid #729be1;outline-offset:-6px}
+#freightEditor::backdrop{background:#11294673;backdrop-filter:blur(8px)}
+#freightEditor .fe-row,#freightEditor button,#freightEditor .fe-examples,#freightEditor .fe-rec{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#freightEditor button{border:1px solid #d9e3ef;border-radius:999px;background:white;padding:0 16px;margin:0;cursor:pointer;color:#16387e;height:43px;min-width:0;justify-content:center;flex-wrap:nowrap;font-size:14px;font-weight:550;line-height:1.4;transition:background .2s ease;white-space:nowrap}
+#freightEditor button:hover{background:#f0f5ff}
+#freightEditor button:disabled{opacity:.5;cursor:default}
+#freightEditor .fe-link{display:inline-flex;height:auto;border:0;padding:6px 0;color:#335a96;font-size:13px;background:none}
+#freightEditor .fe-link:hover{text-decoration:underline;text-underline-offset:3px}
+#freightEditor .fe-close{width:36px;height:36px;padding:0;border:0;background:#f3f6fa;color:#263f5d}
+#freightEditor .fe-header span{display:flex;gap:12px;align-items:center;color:#556a83;font-size:14px}
+#freightEditor .fe-header b{font:800 23px/1 Arial;letter-spacing:-1px;color:#16387e}
+#freightEditor .fe-header i{color:#d71920;font-style:normal}
+#freightEditor h2{margin:20px 0 14px;color:#102845;font-size:26px;font-weight:650;line-height:1.4;letter-spacing:-.025em;text-align:left}
+#freightEditor textarea{display:block;width:100%;margin:0;padding:14px 16px;background:white;color:#102845;border:1px solid #cbd7e6;border-radius:14px;resize:vertical;font-size:16px;font-weight:400;line-height:1.65;text-align:left}
+#freightEditor textarea::placeholder{color:#728196;opacity:1}
+#freightEditor :is(button,textarea,a):focus-visible{outline:3px solid #c2d9fb;outline-offset:2px}
+#freightEditor .fe-examples{justify-content:flex-start;gap:6px 17px;margin:7px 0 9px;color:#64778d;font-size:13px}
+#freightEditor .fe-channel{padding:12px 0 6px;border-top:1px solid #e5ebf2}
+#freightEditor p,#freightEditor [role=status],#freightEditor [role=alert]{font-size:13px;font-weight:400;line-height:1.6;color:#61738a;text-align:left;margin:7px 0;overflow-wrap:anywhere}
+#freightEditor [role=status]:empty,#freightEditor [role=alert]:empty{margin:0}
+#freightEditor .fe-audio-note button{padding:0 2px}
+#freightEditor .fe-panel{border-radius:14px;background:#f3f7fc;padding:10px 14px;margin:10px 0 6px}
+#freightEditor .fe-panel strong{flex:1;min-width:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#freightEditor .fe-panel label{display:block;font-size:13px;margin:5px 0;color:#506580}
+#freightEditor .fe-panel textarea{margin-top:6px;font-size:15px;border-radius:10px;padding:8px 12px}
+#freightEditor .fe-error,#freightEditor [role=alert]{color:#aa222c}
+#freightEditor .fe-caution{color:#8e6114}
+#freightEditor .fe-rec{padding:8px 0;justify-content:flex-start}
+#freightEditor .fe-rec span{font-size:14px;color:#9f2332;font-variant-numeric:tabular-nums}
+#freightEditor .fe-rec span:before{display:inline-block;content:"";width:8px;height:8px;margin-right:7px;border-radius:50%;background:#d71920}
+#freightEditor .fe-done{height:36px;background:#fff6f6;border-color:#f0d3d6;color:#991729;font-size:13px}
+#freightEditor audio{display:block;width:100%;height:40px;margin:10px 0}
+#freightEditor .fe-offline{padding:9px 12px;background:#f1f6fc;color:#344d67;border-radius:9px}
+#freightEditor a{color:#16387e;text-decoration:underline}
+#freightEditor .fe-actions{margin:11px 0 0}
+#freightEditor .fe-actions .fe-primary{color:white;background:#16387e;border:none;padding:0 21px;height:46px;font-size:15px}
+#freightEditor .fe-actions .fe-primary:hover{background:#245399}
+#freightEditor .fe-privacy{font-size:12px;margin:14px 0 0;text-align:center}
+@media(max-width:570px){
+#freightEditor{max-height:95dvh;border-radius:19px;width:calc(100vw - 20px);padding:14px 18px 18px}
+#freightEditor h2{font-size:22px;margin-top:13px}
+#freightEditor button{font-size:13px;gap:6px;padding:0 12px}
+#freightEditor .fe-examples{gap:4px 12px}
+#freightEditor .fe-channel{padding-top:10px}
+#freightEditor .fe-panel textarea{font-size:16px}
+#freightEditor .fe-rec{order:-1;width:100%;gap:8px}
+}
+@media(max-width:360px){#freightEditor .fe-examples{gap:4px 8px}#freightEditor .fe-rec span{font-size:12px}#freightEditor .fe-done{padding:0 6px}#freightEditor .fe-rec{gap:6px}}
+#freightEditor .fe-channel{margin-top:14px}
+#freightEditor .fe-row button,#freightEditor .fe-rec button,#freightEditor .fe-channel>button{max-width:100%;height:auto;min-height:44px;white-space:normal;padding-block:6px}
+#freightEditor .fe-row .fe-link{min-height:36px}
+#freightEditor button svg{flex-shrink:0}
+#freightEditor .fe-row .fe-close{min-height:36px}
+#freightEditor button.fe-done{white-space:normal}
+#freightEditor .fe-channel p{color:#50657e}
+#freightEditor .fe-rec>span{font-variant-numeric:tabular-nums}
+#freightEditor .fe-panel textarea{white-space:pre-wrap}
