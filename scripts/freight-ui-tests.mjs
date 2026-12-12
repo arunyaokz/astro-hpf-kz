@@ -58,6 +58,29 @@ try {
   await page.waitForSelector('[name=voice]:visible');
   assert.equal(await page.evaluate(()=>window.transcriptions),1);
   await page.fill('[name=voice]','Corrected note');
+  const routes={
+    en:[
+      ['We need to ship machinery from Shanghai to Almaty. 8 crates weighing 15 tons.','Shanghai','Almaty'],
+      ['We need to ship machinery to Almaty.','','Almaty'],
+      ['From Shanghai via Almaty to Hamburg','Shanghai','Hamburg'],
+      ['From Shanghai via Almaty','Shanghai',''],
+      ['Via Almaty','','']
+    ],
+    ru:[
+      ['В начале недели нужно отправить оборудование из Шанхая в Алматы.','Шанхая','Алматы'],
+      ['Нужно в Алматы через Урумчи.','','Алматы'],
+      ['Из Сучжоу через Урумчи в Алматы','Сучжоу','Алматы']
+    ],
+    zh:[['从西安经哈萨克斯坦到德国杜伊斯堡','西安','杜伊斯堡'],['到阿拉木图','','阿拉木图']]
+  };
+  for(const [speech,origin,destination] of routes[lang]){
+    await page.fill('[name=voice]',speech);
+    await btn('review').click();
+    assert.equal(await page.inputValue('[name=from]'),origin,speech);
+    assert.equal(await page.inputValue('[name=to]'),destination,speech);
+    await step('edit').click();
+  }
+  await page.fill('[name=voice]','Corrected note');
   await page.fill('#freightText',text);
   await btn('review').click();
   assert.equal(await page.inputValue('[name=from]'),from);

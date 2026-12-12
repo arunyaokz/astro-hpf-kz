@@ -15,25 +15,38 @@ import { stageDraft } from './handoff';
   const copyIcon = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg>';
   function extract(raw) {
     const places = [...raw.matchAll(new RegExp(cities, 'gi'))];
-    const split = /(?:\s+(?:to|в|до)\s+|运往|发往|送往|到达|发到|运到|送到|送至|发至|运至|到|至|→|—>|->)(?!货|仓|厂|达|港|场)/i;
-    const pivot = raw.search(split);
-    const before = places.filter(p => p.index < pivot);
-    const after = places.filter(p => p.index > pivot);
-    function firstPlace(list) {
-      const [first, second] = list;
-      if(first && second && /^(中国|欧洲|哈萨克斯坦|德国|意大利|法国|荷兰|英国|波兰|西班牙|江苏|浙江|广东|山东|新疆)$/.test(first[0]) &&
-        !raw.slice(first.index+first[0].length, second.index).trim()) return second[0];
-      return first?.[0];
+    // Classify the words immediately before each known place. An earlier “to ship”
+    // or “в начале недели” is not a route delimiter. Never promote a via point.
+    const stops=[];
+    let end=0;
+    for (const hit of places) {
+      const prefix=raw.slice(end,hit.index).trimEnd();
+      const prev=stops.at(-1);
+      end=hit.index+hit[0].length;
+      if (prev && !prefix && /^(中国|欧洲|哈萨克斯坦|德国|意大利|法国|荷兰|英国|波兰|西班牙|江苏|浙江|广东|山东|新疆)$/.test(prev.name)) {
+        prev.name=hit[0];
+        continue;
+      }
+      const role=/(?:经由|经过|途经|经|中转|(?:^|\s)(?:via|through|через))$/i.test(prefix) ? 'via'
+        : /(?:从|由|(?:^|\s)(?:from|из|от))$/i.test(prefix) ? 'from'
+        : /(?:运往|发往|送往|到达|发到|运到|送到|送至|发至|运至|到|至|→|—>|->|(?:^|\s)(?:to|into|в|до))$/i.test(prefix) ? 'to' : '';
+      stops.push({name:hit[0],role});
     }
-    let from = firstPlace(pivot < 0 ? places : before);
-    let to = pivot < 0 ? places.length > 1 && places.at(-1)[0] !== from ? places.at(-1)[0] : '' : firstPlace(after);
-    if (pivot >= 0) {
-      from ||= raw.slice(0, pivot).match(/(?:^|从|由)([\u4e00-\u9fa5]{2,6}?)(?:出发|发货|发车)?$/)?.[1];
-      to ||= raw.slice(pivot).replace(split, '').match(/^([\u4e00-\u9fa5]{2,8}?)(?:[，。\s,]|$)/)?.[1];
+    const endpoints=stops.filter(stop=>stop.role!=='via');
+    const origin=endpoints.find(stop=>stop.role==='from');
+    const destination=endpoints.find(stop=>stop.role==='to');
+    let from=origin?.name || '';
+    let to=destination?.name || '';
+    if (!from && destination && endpoints.indexOf(destination)===1 && !endpoints[0].role) from=endpoints[0].name;
+    if (!from && !to && endpoints.length===2 && endpoints[0].name!==endpoints[1].name) {
+      [from,to]=endpoints.map(stop=>stop.name);
     }
-    const generic = /(?:月|周|月底|年底|天内|下旬|上旬|之前|前$|本周|今天|明天|后天|希望|尽快|货物|设备|货架|木箱|工厂|厂区|仓库|库房|现场|门店|客户|园区|公司|目的地|起运地|发货地|办公室|收货人|项目|分批|交付|交期|批次|港口|地址|未定|待定)/;
-    if (from && generic.test(from) && !places.some(p=>p[0]===from)) from = '';
-    if (to && generic.test(to) && !places.some(p=>p[0]===to)) to = '';
+    // Preserve short, unlisted Chinese endpoints only when explicitly marked.
+    const generic = /(?:月|周|年底|天内|下旬|上旬|之前|前$|今天|明天|后天|希望|尽快|货物|设备|货架|木箱|工厂|厂区|仓库|库房|现场|门店|客户|园区|公司|目的地|起运地|发货地|办公室|收货人|项目|分批|交付|交期|批次|港口|地址|未定|待定|经|到|至)/;
+    const namedFrom=raw.match(/(?:从|由)([\u4e00-\u9fa5]{2,6}?)(?:出发|发货|发车|发往|运往|运到|到|至)/)?.[1];
+    const namedTo=raw.match(/(?:送往|运往|发往|到|至)([\u4e00-\u9fa5]{2,8}?)(?:[，。\s,]|$)/)?.[1];
+    if(!from && namedFrom && !generic.test(namedFrom)) from=namedFrom;
+    if(!to && namedTo && !generic.test(namedTo)) to=namedTo;
     const cargo = raw.match(/(?:仓库|仓储|重型)?货架|(?:大型|工程|机械|工业|生产|医疗|机电|矿山|光伏|电力|成套|自动化|二手)?设备|工程机械|机械配件|机械|机床|备件|汽车零部件|汽车配件|零配件|配件|瓷砖|汽车|钢材|管材|电子产品|日用品|服装|纺织品|面料|五金|水果|蔬菜|冷冻食品|冻肉|食品|家电|家具|建材|灯具|门窗|电缆|电池|叉车|挖掘机|轮胎|普货|木箱|machinery|equipment|machines?|spare parts|auto parts|tyres?|racks?|shelving|textiles?|electronics|furniture|оборудование|станки|техника|стеллажи|запчасти|автозапчасти|мебель|текстиль|электроника/i);
     return {raw, from: from || '', to: to || '', cargo: cargo?.[0] || '', weight: raw.match(/(?:总重(?:约)?\s*)?\d+(?:[.,]\d+)?\s*(?:吨|公斤|千克|kg\b|kgs\b|tonnes?\b|tons?\b|t\b|кг|тонн[ыа]?|т(?=\s|$|[.,]))/i)?.[0].replace(/^总重\s*/, '') || '', pieces: raw.match(/\d+\s*(?:个?木箱|个?托盘|件|箱|卷|包|pallets?|boxes|cartons?|crates?|мест[ао]?|ящик(?:ов|а)?|паллет[ыа]?)/i)?.[0] || '', more: ''};
   }
