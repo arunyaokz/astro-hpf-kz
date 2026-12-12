@@ -198,3 +198,29 @@ test('compatible services and handling notes accumulate while true conflicts sta
   assert.deepEqual(r.conflicts,[{key:'weight',values:['12.5吨','15吨']}]);
   assert.deepEqual(r.questions.map(q=>q.key),['weight']);
 });
+
+test('one explicit packaging type supersedes a matching generic count, independently of source order',async()=>{
+  for(const [voice,sheet,expected] of [
+    ['8个木箱','8件','8个木箱'],['8件','8 木箱','8 木箱'],
+    ['8 wooden crates','8 pcs','8 wooden crates'],['8 мест','8 ящиков','8 ящиков'],
+    ['12托盘','12 件','12托盘']
+  ]) {
+    const r=await read({text:'',voice,sheet},choices({voice:{pieces:voice},sheet:{pieces:sheet}}));
+    assert.equal(r.fields.pieces,expected);
+    assert.equal(r.conflicts.length,0);
+    assert.equal(r.questions.some(q=>q.key==='pieces'),false);
+  }
+});
+
+test('do not erase incompatible packaging, counts, conditions or non-package units',async()=>{
+  for (const [voice,sheet,text=''] of [
+    ['8托盘','8木箱'],['8个木箱','9件'],['8件','8台'],['8件','8公斤'],
+    ['8件','约8个木箱'],['8件','8木箱另加备件'],['8.5件','8.5托盘'],
+    ['8-9托盘','8件'],['0件','0木箱'],['8个木箱','8件','8托盘']
+  ]) {
+    const r=await read({text,voice,sheet},choices({...(text?{text:{pieces:text}}:{}),voice:{pieces:voice},sheet:{pieces:sheet}}));
+    assert.equal(r.fields.pieces,'');
+    assert.deepEqual(r.conflicts[0],{key:'pieces',values:[text,voice,sheet].filter(Boolean)});
+    assert.equal(r.questions[0].key,'pieces');
+  }
+});

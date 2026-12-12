@@ -95,6 +95,23 @@ function canonical(key, value) {
   return text;
 }
 
+// A generic package count may corroborate exactly one specific packaging description.
+// Match the whole span so ranges, qualifiers, item counts and mixed units stay visible.
+function reconcilePackages(list) {
+  if (list.length < 2) return list;
+  let count, specific;
+  for (const value of list) {
+    const match=value.match(/^([1-9]\d*)\s*(.+)$/u);
+    if (!match || (count && count!==match[1])) return list;
+    count=match[1];
+    const unit=match[2];
+    if (/^(?:件|pcs?\.?|pieces?|мест(?:о|а)?)$/iu.test(unit)) continue;
+    if (specific || !/^(?:(?:个)?(?:木箱|纸箱|箱|托盘|木托盘|包|捆|袋|桶)|(?:wooden )?(?:crates?|boxes|box|pallets?)|cartons?|bags?|drums?|bundles?|(?:деревянных )?(?:ящик|ящика|ящиков|поддон|поддона|поддонов)|коробка|коробки|коробок|паллет(?:а|ы)?)$/iu.test(unit)) return list;
+    specific=value;
+  }
+  return specific ? [specific] : list;
+}
+
 const copy={
   zh:{
     labels:['起运地','目的地','货物名称','总重量','包装件数','总体积','包装尺寸','备货日期','到货时间','所需服务','补充要求'],
@@ -154,7 +171,8 @@ function combine(rows, data, lang) {
   }
   const fields={},conflicts=[],questions=[],locale=copy[lang];
   for (const [i,key] of keys.entries()) {
-    const list=[...values[key].values()];
+    const distinct=[...values[key].values()];
+    const list=key==='pieces'?reconcilePackages(distinct):distinct;
     if(key==='service'||key==='notes') {
       // Services and operational notes can coexist. Never silently truncate an oversized list.
       const joined=list.join(lang==='zh'?'、':', ');
