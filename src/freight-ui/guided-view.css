@@ -1,0 +1,289 @@
+#freightAssistant .freight-guide {
+  --guide-blue: #16387e;
+  --guide-ink: #102845;
+  --guide-border: #cbd7e6;
+  --guide-muted: #50657e;
+  --guide-fill: #f0f5fb;
+  min-width: 0;
+}
+
+#freightAssistant .guide-hint {
+  margin: 0 0 11px;
+  color: var(--guide-muted);
+}
+
+#freightAssistant .guide-fields,
+#freightAssistant .guide-size-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+#freightAssistant .guide-wide {
+  grid-column: 1 / -1;
+}
+
+#freightAssistant .guide-block,
+#freightAssistant .guide-field,
+#freightAssistant .guide-input-wrap {
+  min-width: 0;
+}
+
+#freightAssistant .guide-field {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+#freightAssistant .guide-label {
+  color: var(--guide-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#freightAssistant .guide-input-wrap {
+  display: flex;
+  position: relative;
+  margin-top: auto;
+}
+
+#freightAssistant .guide-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--guide-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--guide-ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+#freightAssistant select.guide-input {
+  padding-inline-end: 5px;
+  margin-top: auto;
+}
+
+#freightAssistant .guide-input[type="date"] {
+  max-width: 100%;
+}
+
+#freightAssistant .guide-weight > input {
+  border-radius: 9px 0 0 9px;
+}
+
+#freightAssistant .guide-weight > select {
+  width: auto;
+  flex: 0 0 4rem;
+  align-self: stretch;
+  border-radius: 0 9px 9px 0;
+  margin: 0 0 0 -1px;
+  color: var(--guide-muted);
+  font-size: 14px;
+}
+
+#freightAssistant .guide-with-unit .guide-input {
+  padding-inline-end: 34px;
+}
+
+#freightAssistant .guide-unit {
+  position: absolute;
+  inset-inline-end: 10px;
+  align-self: center;
+  color: var(--guide-muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+#freightAssistant .guide-choices {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+#freightAssistant .guide-choices legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+#freightAssistant .guide-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#freightAssistant .guide-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 5px 11px;
+  border: 1px solid var(--guide-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--guide-blue);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+#freightAssistant .guide-pill > input {
+  appearance: auto;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--guide-blue);
+  cursor: pointer;
+}
+
+#freightAssistant .guide-pill:hover {
+  background: #f6f8fc;
+}
+
+#freightAssistant .guide-pill:has(:checked) {
+  border-color: #6e8fbd;
+  background: #eaf2ff;
+}
+
+#freightAssistant .guide-spec {
+  min-width: 0;
+  margin: 13px 0 0;
+  padding: 0 12px;
+  border: 1px solid #dce6f2;
+  border-radius: 11px;
+  background: var(--guide-fill);
+}
+
+#freightAssistant .guide-spec[open] {
+  padding-bottom: 9px;
+}
+
+#freightAssistant .guide-spec summary {
+  min-height: 42px;
+  width: fit-content;
+  padding: 10px 3px;
+  color: var(--guide-blue);
+  cursor: pointer;
+}
+
+#freightAssistant .guide-spec .guide-spec-hint {
+  margin: 0 0 8px;
+  color: var(--guide-muted);
+}
+
+#freightAssistant .guide-spec-list {
+  display: grid;
+  gap: 10px;
+}
+
+#freightAssistant .guide-spec-row {
+  min-width: 0;
+  padding: 0 9px 9px;
+  border: 1px solid #dce6f2;
+  border-radius: 9px;
+  background: #fff;
+}
+
+#freightAssistant .guide-spec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  color: var(--guide-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#freightAssistant .guide-size-fields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#freightEditor .freight-guide button[data-guide="remove"] {
+  min-height: 36px;
+  padding-inline: 8px;
+  white-space: normal;
+}
+
+#freightEditor .freight-guide .guide-add {
+  min-height: 44px;
+  height: auto;
+  margin-top: 8px;
+  padding: 6px 14px;
+  white-space: normal;
+}
+
+#freightAssistant .freight-guide .guide-footer {
+  margin-top: 15px;
+  gap: 8px;
+}
+
+#freightEditor .freight-guide .guide-footer button {
+  max-width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding-block: 6px;
+  white-space: normal;
+}
+
+#freightAssistant .guide-error {
+  color: #a52331;
+  margin: 4px 0 0;
+}
+
+#freightAssistant .guide-error:empty,
+#freightAssistant .guide-errors:empty {
+  display: none;
+}
+
+#freightAssistant .guide-error > span {
+  display: block;
+}
+
+#freightAssistant .guide-input[aria-invalid="true"] {
+  border-color: #b2414c;
+}
+
+#freightAssistant .guide-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#freightAssistant .freight-guide :is(.guide-input, summary):focus-visible,
+#freightAssistant .guide-pill:has(:focus-visible) {
+  z-index: 1;
+  outline: 3px solid #a8c9f8;
+  outline-offset: 2px;
+}
+
+@media (max-width: 440px) {
+  #freightAssistant .guide-fields {
+    column-gap: 8px;
+  }
+
+  #freightAssistant .guide-size-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #freightAssistant .guide-weight > select {
+    flex-basis: 3.3rem;
+  }
+
+  #freightAssistant .guide-spec {
+    padding-inline: 8px;
+  }
+}
