@@ -74,10 +74,20 @@ export default {
     const seoPre = handleSeoPre(request);
     if (seoPre) return seoPre;
 
-    return servePublicPage(request, url, ctx, import.meta.env.HPF_PAGE_CACHE_BUILD, async () => {
+    const page = await servePublicPage(request, url, ctx, import.meta.env.HPF_PAGE_CACHE_BUILD, async () => {
       const response = await handler.fetch!(request, env, ctx);
       return transformSeoResponse(request, response);
     });
+    // Apply the same narrowly scoped policy on a cache hit, miss or bypass.
+    if (url.origin !== "https://hpf.kz" || !/^\/(?:zh\/?|ru\/?)?$/.test(url.pathname)
+        || !["GET", "HEAD"].includes(request.method) || page.status !== 200
+        || !/^text\/html(?:\s*;|$)/i.test(page.headers.get("Content-Type") ?? "")) return page;
+    const policy = page.headers.get("Permissions-Policy");
+    const updated = policy?.replace(/(^|,)(\s*)microphone=\(\)(?=\s*(?:,|$))/, "$1$2microphone=(self)");
+    if (!updated || updated === policy) return page;
+    const home = new Response(page.body, page);
+    home.headers.set("Permissions-Policy", updated);
+    return home;
   },
   async scheduled(event, env, ctx) {
     await emdashScheduled(event, env, ctx);
