@@ -1,4 +1,5 @@
 import './inputs.css';
+import { createAssistant } from './assistant.js';
 import { say, labels, title, closeLabel, fileTitle, privateNote, unsupported } from './copy.js';
 import { startInquiry, resetInquiry } from './review.js';
 
@@ -17,8 +18,12 @@ const transcribe = say('停止并转写','Stop and transcribe','Останови
 const voiceNotice = say('限 60 秒。点击「停止并转写」或选择已有录音时，音频将交由 Cloudflare 转成文字。请勿提供敏感信息。','Up to 60 seconds. When you stop and transcribe or choose an audio file, Cloudflare processes the audio to produce a transcript. Leave out sensitive information.','До 60 секунд. При нажатии «Остановить и расшифровать» или выборе аудиофайла запись передаётся в Cloudflare для расшифровки. Не сообщайте конфиденциальные данные.');
 editor.innerHTML = `
   <div class="fe-row fe-header"><span><b>HPF<i>.</i></b>${title}</span>${btn('close',icon('<path d="m6 6 12 12M18 6 6 18"/>'),'fe-close')}</div>
+  <div class="fe-entry">
   <h2 id="freightHeading" tabindex="-1">${say('这票货，您想怎么运？','What are you shipping?','Что и куда отправляем?')}</h2>
   <textarea id="freightText" aria-label="${title}" rows="3" maxlength="2000" placeholder="${say('从哪里发、送到哪里、什么货？也可以补充重量、件数和交期。','Where is it going from and to? Include the goods, weight and delivery date if known.','Укажите пункты отправления и доставки, вид груза, вес и желаемый срок.')}" ></textarea>
+  <p id="fe-ai-notice">${say('选择 AI 整理后，Cloudflare AI 将处理您输入的文字、录音转写、装箱单摘要和后续回答。请先删去敏感信息。','If you use AI, Cloudflare will process your text, transcript, packing list summary and follow-up answers. Remove sensitive information first.','По вашему запросу ИИ Cloudflare обработает текст, расшифровку, сводку из упаковочного листа и ответы. Заранее удалите конфиденциальные данные.')}</p>
+  <div class="fe-row fe-actions fe-intake">${btn('ai',say('AI 整理询价单','Prepare enquiry with AI','Составить заявку с ИИ')+icon('<path d="M4 12h16m-7-7 7 7-7 7"/>'),'fe-primary')}${btn('review',say('手动核对','Review manually','Проверить вручную'),'fe-link')}</div>
+  <div role="alert" id="fe-ai-error"></div>
   <div class="fe-channel">${btn('file',file+fileTitle)}
   <p>${say('在浏览器内识别，原文件不会上传。可拖入 XLSX、CSV、PDF、图片或 TXT，限 10 MB。','Drop an XLSX, CSV, PDF, image or TXT file here (up to 10 MB). Your browser reads it locally. The file stays on your device.','Перетащите XLSX, CSV, PDF, фото или TXT до 10 МБ. Браузер распознает документ на устройстве, без отправки файла на сервер.')}</p>
   ${attachment('file',say('核对装箱单摘要','Check the packing list details','Проверьте данные из документа'))}
@@ -33,13 +38,16 @@ editor.innerHTML = `
   </div>
   <input type="file" hidden id="freightFile" accept=".xlsx,.csv,.txt,.pdf,.jpg,.jpeg,.png,.webp">
   <input type="file" hidden id="freightAudio" accept="audio/*,.m4a,.mp4,.webm,.wav,.mp3,.ogg">
-  <div class="fe-row fe-actions">${btn('clear',say('清空','Clear','Очистить'),'fe-link')}${btn('review',say('核对运输需求','Review shipment','Проверить данные')+icon('<path d="M4 12h16m-7-7 7 7-7 7"/>'),'fe-primary')}</div>
-  <div class="fe-privacy" role="status">${privateNote}</div>`;
+  <div class="fe-row fe-end">${btn('clear',say('清空','Clear','Очистить'),'fe-link')}<div class="fe-privacy" role="status">${privateNote}</div></div>
+  </div><div id="freightAssistant" hidden></div>`;
 document.body.append(editor);
 const $ = s => editor.querySelector(s);
 const button = key => $('[data-freight="'+key+'"]');
 const field = $('#freightText'), audio = $('audio'), error = $('#freightError'), rec = $('.fe-rec');
 const gate = $('.fe-privacy');
+const intakeError = $('#fe-ai-error');
+const assistant = createAssistant(editor);
+button('ai').setAttribute('aria-describedby', 'fe-ai-notice');
 const input = {file:$('#freightFile'),voice:$('#freightAudio')};
 const parts = {};
 let language, contact, session = null, priorOverflow, audioUrl = '';
@@ -55,7 +63,7 @@ for (const kind of ['file','voice']) {
   });
 }
 function sync() {
-  button('review').disabled = !!(session || parts.file.job || parts.voice.job);
+  button('ai').disabled = button('review').disabled = !!(session || parts.file.job || parts.voice.job);
   button('record').hidden = button('audio').hidden = !!session;
   rec.hidden = !session;
   button('record').innerHTML = mic + (parts.voice.text.value ? say('重新录音','Record again','Записать заново') : recordLabel);
@@ -74,6 +82,8 @@ function remove(kind) {
   p.slot.hidden = p.label.hidden = true;
   p.text.value = p.note.textContent = p.name.textContent = p.transcript = '';
   p.fields = {};
+  p.localOnly = false;
+  intakeError.textContent = '';
   if (kind === 'voice') {clearAudio();error.textContent = '';}
   sync();
 }
@@ -111,11 +121,12 @@ async function processFile(kind,blob,name) {
     const facts = ['from','to','cargo','pieces','weight'].filter(k=>fields[k]).map(k=>labels[k]+' — '+fields[k]);
     const text = !isVoice && facts.length ? facts.join('\n') : String(data.text || '').trim();
     if (!text) throw new Error(unsupported);
+    p.localOnly=!isVoice && !facts.length;
     p.fields=fields;
     p.transcript=p.text.value=text;
     p.label.hidden = false;
-    p.note.textContent = data.warning || '';
-    p.note.className = data.warning ? 'fe-caution' : '';
+    p.note.textContent = p.localOnly ? say('尚未提取摘要。下面的全文仅用于本机手动核对。要使用 AI，请在上方自行填写要点。','No summary found. The text below stays on this device for manual review. Enter key facts above to use AI.','Сводку составить не удалось. Текст ниже остаётся на устройстве для ручной проверки. Для ИИ введите основные данные в поле выше.') : data.warning || '';
+    p.note.className = p.localOnly || data.warning ? 'fe-caution' : '';
   } catch(err) {
     if (p.job===job) {
       p.note.textContent=(err.name==='AbortError' ? say('处理超时，请换用较短的内容。','Timed out. Try a shorter file.','Время истекло. Попробуйте файл поменьше.') : err instanceof TypeError || err instanceof SyntaxError ? unsupported : err.message || unsupported);
@@ -206,6 +217,7 @@ async function record() {
   }
 }
 function close() {
+  assistant.hide();
   cancelRecording();
   audio.pause();
   for (const key of ['voice','file']) {
@@ -222,10 +234,17 @@ function close() {
   document.documentElement.style.overflow = priorOverflow;
   editor.close();
 }
-function review() {
-  const text = field.value.trim(), voice = parts.voice.text.value.trim(), sheet = parts.file.text.value.trim();
+function review(useAI=false) {
+  if (session || parts.file.job || parts.voice.job) return;
+  intakeError.textContent='';
+  const text = field.value.trim(), voice = parts.voice.text.value.trim();
+  const sheet = useAI && parts.file.localOnly ? '' : parts.file.text.value.trim();
+  if (useAI && (text.length>2000 || voice.length>3000 || sheet.length>2000)) {
+    intakeError.textContent=say('请将需求和装箱单摘要分别缩短到 2000 字内，转写缩短到 3000 字内，或选择手动核对。','Limit the request and packing summary to 2,000 characters each and the transcript to 3,000, or review manually.','Сократите запрос и сводку до 2000 знаков каждый, расшифровку до 3000 или проверьте вручную.');
+    return;
+  }
   if (!text && !voice && !sheet) {
-    gate.textContent=say('请描述货物、上传装箱单或添加录音。','Describe the goods or add a packing list or voice note.','Опишите груз, добавьте упаковочный лист или голосовое сообщение.');
+    intakeError.textContent=useAI && parts.file.localOnly ? say('请在上方输入装箱单要点，全文不会交给 AI。','Type the key details above. The full document text will not be sent to AI.','Введите основные данные выше. Полный текст документа не передаётся ИИ.') : say('请描述货物、上传装箱单或添加录音。','Describe the goods or add a packing list or voice note.','Опишите груз, добавьте упаковочный лист или голосовое сообщение.');
     field.focus(); return;
   }
   const raw = [text, voice, sheet].filter(Boolean).join('\n');
@@ -236,17 +255,23 @@ function review() {
     if (source) values[key] = source.slice(prefix.length).replace(/^[\s—:：]+/,'');
   }
   const voiceFields = voice && voice===parts.voice.transcript ? parts.voice.fields : {};
-  close();
-  startInquiry(raw,{text,voice,sheet,values,voiceFields,contact,language,back:()=>openFreight('edit',language,contact)});
+  const ctx={text,voice,sheet,values,voiceFields,contact,language,back:()=>openFreight('edit',language,contact)};
+  const proceed = ai => {close(); startInquiry(raw,{...ctx,ai});};
+  if (useAI) {
+    audio.pause();
+    assistant.open(ctx,proceed);
+  } else proceed();
+
 }
 function clear() {
   cancelRecording(); remove('file');remove('voice');
+  assistant.clear();
   resetInquiry();
   field.value = '';
   gate.textContent = privateNote; field.focus();
 }
 editor.addEventListener('cancel', e=>{ e.preventDefault();close(); });
-editor.addEventListener('input',()=>{gate.textContent=privateNote;});
+editor.addEventListener('input',()=>{intakeError.textContent='';gate.textContent=privateNote;});
 editor.addEventListener('click',e=>{
   const action = e.target.closest('[data-freight]')?.dataset.freight;
   if (e.target===editor) {
@@ -254,7 +279,7 @@ editor.addEventListener('click',e=>{
     if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) close();
   }
   if (!action) return;
-  const actions = {close,clear,review,record,stop:stopRecording,cancel:cancelRecording,
+  const actions = {close,clear,review,ai:()=>review(true),record,stop:stopRecording,cancel:cancelRecording,
     file:()=>input.file.click(),audio:()=>input.voice.click(),
     'remove-file':()=>remove('file'),'remove-voice':()=>remove('voice')};
   actions[action]?.();
@@ -263,6 +288,7 @@ editor.addEventListener('dragover', e=>{e.preventDefault();editor.classList.add(
 editor.addEventListener('dragleave', e=>{if (!editor.contains(e.relatedTarget)) editor.classList.remove('fe-drag');});
 editor.addEventListener('drop', e=>{
   e.preventDefault(); editor.classList.remove('fe-drag');
+  if ($('.fe-entry').hidden) return;
   const files = [...e.dataTransfer.files];
   if (!files.length) return;
   if (files.length>1) {gate.textContent=say('请每次选择一个文件。','Choose one file at a time.','Выберите один файл.');return;}

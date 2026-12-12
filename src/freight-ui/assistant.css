@@ -1,0 +1,20 @@
+#freightAssistant{min-width:0;overflow-wrap:anywhere}
+#freightAssistant .ai-facts{display:grid;grid-template-columns:minmax(4em,max-content) minmax(0,1fr);gap:6px 16px;margin:12px 0 14px;padding:14px 16px;background:#f0f5fb;border-radius:15px;font-size:14px;max-height:23vh;overflow:auto}
+#freightAssistant .ai-facts dt{max-width:10em;color:#50657e}
+#freightAssistant .ai-facts dd{margin:0;font-weight:550;white-space:pre-wrap}
+#freightAssistant .ai-facts .ai-conflict{color:#875300}
+#freightAssistant .ai-history summary{cursor:pointer;color:#335a96;font-size:14px;padding:6px 0}
+#freightAssistant .ai-history p,#freightAssistant .ai-pending{white-space:pre-wrap}
+#freightAssistant .ai-question{display:block;font-size:16px;line-height:1.5;font-weight:600;margin:16px 0 10px}
+#freightAssistant .ai-options{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+#freightEditor #freightAssistant .ai-options button{padding:6px 13px;height:auto;min-height:40px;white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:100%}
+#freightAssistant .ai-footer{margin-top:15px;padding-top:13px;border-top:1px solid #dfe6ee}
+#freightEditor #freightAssistant button[data-ai=review]{font-weight:600}
+#freightEditor #freightAssistant button[data-ai=send]{font-size:14px;height:auto;min-height:46px;padding:9px 17px}
+#freightEditor #freightAssistant button[data-ai=cancel]{margin:12px 0}
+#freightAssistant h2:focus{outline:none}
+@media(max-width:440px){
+  #freightAssistant .ai-facts{font-size:13px;gap:5px 12px;padding:11px 12px}
+  #freightAssistant .fe-row{gap:4px 10px}
+  #freightAssistant .ai-footer{margin-top:10px;padding-top:8px}
+}

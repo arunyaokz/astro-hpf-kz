@@ -59,3 +59,16 @@
 #freightEditor .fe-channel p{color:#50657e}
 #freightEditor .fe-rec>span{font-variant-numeric:tabular-nums}
 #freightEditor .fe-panel textarea{white-space:pre-wrap}
+#freightEditor #fe-ai-notice{font-size:12px;color:#50657e;margin:11px 0}
+#freightEditor .fe-intake{justify-content:flex-start;gap:6px 22px}
+#freightEditor .fe-intake .fe-primary{flex:1;max-width:100%;height:auto;min-height:46px;padding-block:8px}
+#freightEditor .fe-end{gap:12px;margin-top:6px}
+#freightEditor .fe-end .fe-privacy{flex:1;text-align:right;color:#52667d}
+#freightEditor:has(.fe-entry[hidden]) .fe-header{margin-bottom:16px}
+@media(max-width:480px){
+  #freightEditor .fe-intake{gap:2px 12px}
+  #freightEditor .fe-intake .fe-primary{padding:8px 12px;font-size:14px}
+  #freightEditor .fe-end .fe-privacy{font-size:12px}
+  html[lang=ru] #freightEditor .fe-intake{flex-direction:column}
+  html[lang=ru] #freightEditor .fe-intake .fe-primary{width:100%}
+}
